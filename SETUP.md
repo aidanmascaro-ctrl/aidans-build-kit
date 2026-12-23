@@ -31,7 +31,7 @@ Send this (in your own words if you like):
 > Welcome! Before we build anything, I'll get your computer ready. It takes about 10 to 15 minutes,
 > and only the first time. Here's the plan:
 > 1. Check your computer has the basic tools, and install any that are missing
-> 2. Install the build kit: the instructions and safety guards I'll follow
+> 2. Install Aidan's Build Kit: the instructions and safety guards I'll follow
 > 3. Add a starter pack of extra skills
 > 4. Connect apps you'd like me to read from, like Notion or Google Drive (optional)
 > 5. One restart, and then you tell me your idea
@@ -118,7 +118,7 @@ Say: "Now the build kit itself: three skills that tell me how to run a project w
 helpers for the smaller jobs, and four guards that keep your work safe."
 
 ```bash
-git clone --depth 1 https://github.com/aidanmascaro-ctrl/claude-build-kit ~/.claude/build-kit
+git clone --depth 1 https://github.com/aidanmascaro-ctrl/aidans-build-kit ~/.claude/build-kit
 ```
 (If the folder already exists: `git -C ~/.claude/build-kit pull --ff-only`.)
 

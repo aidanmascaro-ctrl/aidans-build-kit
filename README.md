@@ -1,8 +1,8 @@
-# Claude Build Kit
+# Aidan's Build Kit
 
 **Tell Claude an idea. Get a working website, app or tool. You never write code.**
 
-[![Tests](https://github.com/aidanmascaro-ctrl/claude-build-kit/actions/workflows/test.yml/badge.svg)](https://github.com/aidanmascaro-ctrl/claude-build-kit/actions/workflows/test.yml)
+[![Tests](https://github.com/aidanmascaro-ctrl/aidans-build-kit/actions/workflows/test.yml/badge.svg)](https://github.com/aidanmascaro-ctrl/aidans-build-kit/actions/workflows/test.yml)
 ![Mac, Windows and Linux](https://img.shields.io/badge/works_on-Mac_%7C_Windows_%7C_Linux-1240e0)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-1240e0)](LICENSE)
 
@@ -19,7 +19,7 @@ You need a [paid Claude plan](https://claude.com/pricing) and a Mac, Windows PC 
 3. Paste this:
 
    ```
-   Set me up with https://github.com/aidanmascaro-ctrl/claude-build-kit
+   Set me up with https://github.com/aidanmascaro-ctrl/aidans-build-kit
    ```
 
 Claude does the rest, and explains each step as it goes. The first time, it gets your computer
@@ -87,7 +87,7 @@ Each one uses some of your Claude plan. On a smaller plan, ask for two at a time
 - **The kit is free,** and so is everything in its starter pack. You pay only for your Claude plan,
   and for extras you choose, like a web address.
 - **The four-step way of working is new** (December 2026). If something trips you up,
-  [open an issue](https://github.com/aidanmascaro-ctrl/claude-build-kit/issues) and say what happened.
+  [open an issue](https://github.com/aidanmascaro-ctrl/aidans-build-kit/issues) and say what happened.
 - **What's tested:** the guards and installer, on Mac, Windows and Linux, every time the kit
   changes. The full first-time setup has been tried on a Mac.
 
