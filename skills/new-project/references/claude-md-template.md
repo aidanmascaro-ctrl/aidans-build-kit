@@ -30,12 +30,17 @@ and may end up on GitHub. Those go in `.claude/hub/knowledge.md`, which isn't co
 
 ## How we work
 
+- Map: <`docs/workflow-map/index.html` or link, signed <date>, journeys J1 to J<n> | none, SPEC.md is
+  signed>. It's the source of truth: a rule that changes is changed there first, then the test, then
+  the code. Never make a second one.
 - One change at a time, unless the hub is running (see "Several tasks at once" if it's below).
-- Each change: build it, run the self-check and look at every screenshot, show the owner the
-  result and how to try it, ask ONE question, then commit after their answer.
+- Each change: build it, run the self-check, look at the screenshots, get it reviewed. Low-risk:
+  commit, then show the owner. Hands-on: ask ONE question (how to try it, does it work?), then commit
+  after their "works".
 - Before showing the owner a change to code, run the security auditor and the code reviewer from
   `.claude/agents/` as subagents, fix what they find, and say in plain English what they checked.
-- Questions: one at a time, with options. Check everything you can yourself first.
+- Ask only if a choice is hard to undo, costs money, reaches other people or changes what the product
+  is. Otherwise pick the default and list it under "I chose". One question at a time, with options.
 - Nothing is pushed, deployed, published, sent, bought or deleted for good without the owner's
   yes in their own words.
 - Secrets live in `.env` (never committed). Refer to them by name, never by value.
@@ -44,7 +49,7 @@ and may end up on GitHub. Those go in `.claude/hub/knowledge.md`, which isn't co
 
 ## Risk
 
-- **Low-risk** (ships on the owner's yes to the screenshots and checks): copy, styling, layout,
+- **Low-risk** (saved once the checks pass): copy, styling, layout,
   docs, tests, small isolated fixes.
 - **Hands-on** (the owner tries it first): <the kit's hands-on list, e.g. forms that send or
   store data, sign-in, payments, anything that deletes, moves or uploads files, releases>.

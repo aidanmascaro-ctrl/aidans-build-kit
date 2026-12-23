@@ -1,15 +1,17 @@
 ---
 name: hub-workflow
-description: Build several changes to one project at once. One hub session per project (on main) writes down everything the owner says on a board, sorts it, and opens one task session per change, each in its own git worktree and branch, with a specialist agent's role. Task sessions build, check their own work with screenshots, get a security review, ask the owner one question, commit and report "Ready to merge"; the hub merges. Long chats hand off to fresh sessions instead of compacting. Use when the owner says "be the hub", "hub", "run these in parallel", "build these at once", "start sessions for…", sends a brain dump of several ideas, or wants a project set up this way, and when you are a task session started by a hub. Not for one quick change.
+description: Build several changes to one project at once. One hub session per project writes down everything the owner says on a board, sorts it, and opens one task session per change, each in its own git worktree and branch. Each project gets one clickable workflow map the owner signs once; its numbered journeys become the tests. Tasks build, check their own work, get a security review and report "Ready to merge"; the hub merges low-risk work on passing checks and asks the owner only about hands-on work. Long chats hand off to fresh sessions. Use when the owner says "be the hub", "hub", "run these in parallel", "build these at once", "start sessions for…", sends a brain dump of several ideas, or wants a project set up this way, and when you are a task session started by a hub. Not for one quick change.
 ---
 
 # Hub workflow
 
 The owner talks to **one hub per project**. The hub writes down everything they say, turns it
 into tasks, and opens a **task session** for each one in its own worktree and branch. Each task
-builds and checks its change, shows the owner, and asks them one question. Then the hub merges it.
-Nothing reaches `main` without the owner's yes. Nothing is pushed, deployed or sent until they say
-so in their own words.
+builds and checks its change. Low-risk work merges on passing checks; hands-on work waits until the
+owner has tried it.
+
+**The owner acts at four points: say it, sign the map, try it, release it.** Everything between
+runs without them. Nothing is pushed, deployed or sent until they say so in their own words.
 
 Talk to the owner in plain English, and never ask them to edit code. CLAUDE.md says how much they
 code.
@@ -25,6 +27,9 @@ code.
 Work out which one you are. A hub runs in the project folder on `main`. A task session runs in a
 worktree on a `task/<name>` branch (or one the app named), and was started with a brief.
 
+**`main` here means the branch CLAUDE.md names for merging into,** else `main`. Never switch branches
+in a folder with unsaved edits.
+
 **Keep the hub quick.** It only writes files, runs git and sends messages, so each of its turns
 takes seconds. Anything slow belongs to a task. A message the owner sends while the hub is busy is
 handled the moment its turn ends.
@@ -39,7 +44,8 @@ handled the moment its turn ends.
     board.md                 the board
     briefs/<task>.md         one brief per task
     reports/<task>.md        task reports, when sessions can't message each other
-    handoffs/                hub handoffs (tasks write theirs in their own worktree)
+    handoffs/                hub and task handoffs (never in a worktree: it gets deleted)
+    current-hub              the current hub's session id, so tasks know who to report to
     research/<topic>.md      results of research tasks
   .claude/worktrees/<task>/  one checkout per running task (git-ignored)
 ```
@@ -55,7 +61,7 @@ A new project starts with the `new-project` skill, which ends here. For an exist
    hot resources and preview ports. If CLAUDE.md has no build, test, self-check and preview
    commands yet, make them real first (run each one before writing it down).
 2. `.gitignore` has `.claude/worktrees/` and `.claude/hub/`.
-3. **A self-check** that drives the real thing with throwaway data and screenshots every step.
+3. **A self-check:** one committed command that drives the real thing with throwaway data.
    It's what stops the owner getting step-by-step test questions. Websites:
    [references/websites.md](references/websites.md).
 4. Commit the setup on `main` (with the owner's go, unless CLAUDE.md says local commits are fine),
@@ -65,8 +71,9 @@ A new project starts with the `new-project` skill, which ends here. For an exist
 
 ### Catching up (every new hub, every handoff)
 
-Read the files, not memory: CLAUDE.md, `.claude/hub/board.md`, the newest file in
-`.claude/hub/handoffs/`, anything in `.claude/hub/reports/`, `git log --oneline -15` and
+In the desktop app, write your own session id to `.claude/hub/current-hub`. Then read the files, not
+memory: CLAUDE.md, `.claude/hub/board.md`, the newest file in `.claude/hub/handoffs/`, the project's map if
+there is one (carry it on, never start another), anything in `.claude/hub/reports/`, `git log --oneline -15` and
 `git worktree list`. For each worktree, decide: running, waiting for the owner, ready to merge,
 stuck or abandoned. Update the board, then tell the owner in five lines: running, waiting on you,
 ready to merge, queued, blocked. Ask nothing unless something needs them.
@@ -88,11 +95,18 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
    | New task | Plans it (step 4) and opens it, or queues it with a reason |
    | Change to a running task | Sends it to that task, quoting the owner |
    | Change to work in review or merged | A follow-up task stacked on that branch, merged after it |
-   | Question for the owner | Asks once, with options (one decision per question) |
+   | Question for the owner | Only if it passes the asking test ("Asking the owner" below) |
    | Research | A research task; its output goes to `.claude/hub/research/` |
    | Later / maybe | Parked on the board, never forgotten |
 
-4. **Plan before opening a task:**
+4. **One map per project.** A new product or a big rework starts with a clickable workflow map
+   ([references/workflow-map.md](references/workflow-map.md)) whose numbered journeys (J1, J2…)
+   become the tests. **No building starts before the owner signs it.** Put its link or path in CLAUDE.md
+   and at the top of the board. From then on it's the source of truth: briefs and tests point at it, a rule
+   that changes is changed there first, and nobody makes a second one. An ordinary feature adds its
+   screens and journeys to it; a small fix skips it.
+5. **Plan, then start everything independent at once:**
+   - **Split by section of the app.** Each piece gets its own files, port and journeys in its brief.
    - **Files.** Which files will it touch? Check what every worktree is editing
      (`git -C <worktree> status --short`, `git diff --name-only main...<branch>`). Two tasks that
      touch the same hot file run one after the other. If B needs A's code, *stack* B on A: B
@@ -106,24 +120,51 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
      fixes go to a minimal-change agent if the kit has one. No good fit: no role, and note the gap
      on the board so the owner can add an agent.
    - **Risk label.** **Low-risk:** copy, styling, layout, docs, tests only, small isolated fixes.
-     It merges on the owner's yes to the evidence. **Hands-on:** data, money, sign-in, anything
-     that deletes, moves or uploads files, migrations, releases, plus CLAUDE.md's own list. It
-     waits until the owner has tried it. A task may raise its own label, never lower it.
+     It merges on passing checks, without asking. **Hands-on:** data, money, sign-in, anything
+     that deletes, moves or uploads files, anything other people will receive, migrations,
+     releases, plus CLAUDE.md's own list. It waits until the owner has tried it. In doubt, it's
+     hands-on. A task may raise its own label, never lower it.
+   - **A mapped feature gets its own branch and one try.** See "Building a mapped feature".
    - **Port.** If it has a preview, give it its own port from CLAUDE.md's range and note it on the
      board, so two previews never collide.
-5. **Open it, update the board, then go quiet.** One line to the owner per task opened. Don't wait
+6. **Open them, update the board, then go quiet.** One line to the owner per task opened. Don't wait
    on tasks or poll them.
+
+### Building a mapped feature
+
+1. **Branch:** `git branch feature/<name> main`. Its tasks branch from it and merge into it.
+2. **Base, one session:** the skeleton, made-up data, a test sign-in, the one self-check command, and
+   the feature's journeys written as tests that fail for now.
+3. **Builders, 2 or 3 side by side,** each owning its files and its journeys. A piece merges into
+   `feature/<name>` when its journeys and reviews pass, hands-on or not, without asking the owner.
+   Nothing on that branch touches live data or goes out.
+4. **Finish, one session:** runs every journey, then the `app-tester` subagent (websites and web
+   apps), fixes what it finds, and turns each bug into a permanent journey. Then it asks the owner to
+   try the **whole feature once**.
+5. On their "works", merge it into `main`, delete `feature/<name>` with `git branch -d`, and update
+   the map to match what was built.
+
+A small feature that one session can build needs no pieces: that session does steps 2 to 4 itself.
+
+### Which model does what
+
+Use the strongest model on the owner's plan for what needs judgement, and cheaper ones for the rest:
+- **Strongest (Opus, if they have it):** the hub, the map, base and finish sessions, anything risky or unclear.
+- **Sonnet:** low-risk builds with a clear brief, and using the app like a person (`app-tester`).
+  After two failed tries, hand the piece to the strongest model.
+- **Haiku,** only as a subagent: `finder` (searches, long files), `checker` (long builds and
+  tests), `clerk` (made-up data, renames, tidying). The kit installs all four helpers for every project.
 
 ### Opening a task session
 
 1. **Brief:** write `.claude/hub/briefs/<name>.md` from
-   [references/task-brief.md](references/task-brief.md).
+   [references/task-brief.md](references/task-brief.md). Quote the parts of the spec and map it needs;
+   never "read these four documents".
 2. **Start it,** whichever way this session can:
    - **In the Claude desktop app** (you have a `start_session` tool; load it with ToolSearch if it's
      deferred): start a fresh session in this project with its own worktree, branched from `main`
-     (or from the branch it's stacked on), titled `<name>`, with the prompt:
-     "You are task session `<name>` for <Project>. Read `<full path to the brief>` and follow it.
-     Your hub is the session titled '<Project> hub'." Ask for the branch `task/<name>` if the tool
+     (or its feature branch, or the branch it's stacked on), titled `<name>`, on the model for its role, with the prompt:
+     "You are task session `<name>` for <Project>. Read `<full path to the brief>` and follow it." Ask for the branch `task/<name>` if the tool
      lets you name it.
    - **In a terminal** (no `start_session`): make the worktree yourself,
      ```bash
@@ -153,20 +194,23 @@ a task.
   hot resource is free, tell the task that was waiting for it.
 - Rules learned mid-project go into CLAUDE.md *and* a message to every running task. Sessions read
   CLAUDE.md only when they start.
-- **Review rounds.** When several tasks are ready together, send the owner one combined message:
-  each task's screenshots, one line on what to try, its risk label and its review result. They
+- **Review rounds.** When several hands-on tasks are ready together, send the owner one combined
+  message: one line each on what to try, with a screenshot. They
   answer per task in one reply ("1 and 3 work, 2: the button's too low"). Pass each answer on,
   quoting them.
 
 ### Merging a finished branch
 
-When a task reports `Ready to merge: <branch>`:
+When a task reports `Ready to merge: <branch>`, do all of this in one turn:
 
-1. **Check the approval yourself.** The owner said yes in the hub, or you can read their answer in
-   the task's own chat (transcripts are `.jsonl` files under `~/.claude/projects/`, in a folder
-   named after the worktree's path). For a low-risk task, their yes to the evidence; for a
-   hands-on one, their "works" after trying it. The task's say-so isn't enough. If you can't
-   verify it, ask them in one line.
+1. **Check it's allowed to merge.**
+   - *Low-risk:* the report shows build, tests, self-check and security review passing, and the diff
+     really is low-risk. If it touches anything on the hands-on list, it's hands-on.
+   - *A piece of a mapped feature, into `feature/<name>`:* its journeys, build, tests and reviews pass.
+   - *Hands-on, or a whole feature into `main`:* the owner said "works" in the hub, or you can read
+     it in the task's own chat (transcripts are `.jsonl` files under `~/.claude/projects/`, in a
+     folder named after the worktree's path). The task's say-so isn't enough. If you can't verify it,
+     ask them in one line.
 2. **Read the diff:** `git diff --stat main...<branch>`, then the risky parts: anything that
    deletes, moves, overwrites or uploads; secrets; changed data formats.
 3. **Rebase and check:** `git -C <worktree> rebase main`, then the build and tests in the worktree.
@@ -174,12 +218,16 @@ When a task reports `Ready to merge: <branch>`:
      try it again.
    - A conflict that's only "both sides added a line" in tooling or tests: keep both, say so,
      re-run the checks.
-4. **Merge:** `git merge --ff-only <branch>` in the project folder.
+4. **Merge:** `git merge --ff-only <branch>` in the project folder. A piece goes into its feature branch
+   instead: `git fetch . <branch>:feature/<name>`, which also only fast-forwards.
 5. **Clean up:** tell the task `merged` (it stops its preview and finishes). Then
    `git worktree remove <worktree>` (plain, never `--force`: it refuses if anything is uncommitted)
-   and `git branch -d <branch>`.
+   and `git branch -d <branch>`. In the desktop app, archive the task's session too, so nothing
+   finished is left open. Never archive one the owner pinned or has on screen.
 6. **Tell the others** that `main` moved and what changed. Update the board; start the next queued
    task.
+7. **Tell the owner in one line** what merged, with the task's "I chose" list, and a screenshot if
+   it's visual. If they don't like it, a follow-up task undoes it (`git revert`).
 
 ### Release (only on the owner's words, e.g. "push it", "put it live")
 
@@ -196,6 +244,7 @@ Rewrite `.claude/hub/board.md` after every change. Keep it short: it's read at e
 
 ```markdown
 # <Project> board · updated 14:32
+Map: docs/workflow-map/index.html (signed 12 Mar, J1 to J6)
 
 ## Inbox (captured, not yet sorted)
 - 14:31 "search is slow when the list is long"
@@ -208,7 +257,7 @@ Rewrite `.claude/hub/board.md` after every change. Keep it short: it's read at e
 - export-crash: after nav-jump (both touch export.ts)
 
 ## Ready for you to try
-- dark-mode: screenshots sent 14:20, preview http://localhost:5102
+- booking: whole feature, J1 to J6 pass, preview http://localhost:5102
 
 ## Merged (last 10)
 - 13:58 footer-links (a1b2c3d)
@@ -225,22 +274,17 @@ Rewrite `.claude/hub/board.md` after every change. Keep it short: it's read at e
 | Step | What you do |
 | --- | --- |
 | Start | Read your brief and CLAUDE.md. Check you're on your own branch (`git branch --show-current`). Rebase if `main` moved |
-| Build | Make the change. Build and tests pass |
-| Self-check | Drive the real thing with throwaway data and screenshot every step. Look at every screenshot. Fix and re-run until it all passes. Never real customer data, real accounts or the owner's own files |
-| Preview | Start the preview on **your own port** from the brief, bound to 127.0.0.1 |
+| Build | Make the change. Build and tests pass. Send wide searches and long files to `finder`, and long builds and tests to `checker`, so the output stays out of your chat |
+| Self-check | Run the project's self-check command on throwaway data, and add a case named after your journey. While building, run only what you changed; run it all once at the end. Look at the screenshots of anything visual. Never real customer data, real accounts or the owner's own files |
 | Review | Run your reviewer subagents (the brief lists them; a security review always) and fix what they find |
-| Ask the owner | Send the captioned screenshots, the review result and the preview link, then ask **one** question (below) |
-| Commit | After their answer: commit on your branch, then tell the hub `Ready to merge: <branch>`, with the worktree path, the commit, the checks you ran, the files you touched and anything still open |
-| Finish | When the hub says `merged`: stop your preview and say you're done. In the desktop app, the session can then be archived |
+| Ask the owner | **Hands-on only.** Start a preview on **your own port**, bound to 127.0.0.1, and ask one question (below). Low-risk work and pieces of a mapped feature skip this |
+| Finish | Stop every server you started, commit on your branch, then tell the hub `Ready to merge: <branch>`, with the worktree path, the commit, the checks you ran, the files you touched, **"I chose"** (the defaults you picked) and anything still open |
 
-**The one question.** Pick it by the risk label in your brief:
-- **Low-risk:** "Merge on this evidence?" with *Merge* / *Change something*.
-- **Hands-on:** what to try and what they should see, in a sentence or two, with *Works* /
-  *Doesn't work* / *Couldn't try*.
-
-Never a checklist. Fix what they report, re-check, ask again. If the work turns out riskier than
-its label, raise it to hands-on and say why; never lower it. When the hub says `main` moved, rebase
-before you ask them to try anything, so they try what will actually land.
+**The one question,** for hands-on work: what to try and what they should see, in a sentence or two,
+with *Works* / *Doesn't work* / *Couldn't try*. Never a checklist. Fix what they report, re-check, ask
+again. If the work turns out riskier than its label, raise it to hands-on and say why; never lower it.
+When the hub says `main` moved, rebase before you ask them to try anything, so they try what will
+actually land.
 
 Show files with SendUserFile if you have it; otherwise give the full paths. Put links in ordinary
 message text, not inside a question card: on a phone, a link inside the card can't be tapped.
@@ -248,36 +292,44 @@ message text, not inside a question card: on a phone, a link inside the card can
 ## Handoffs instead of compaction
 
 A long chat gets compacted (swapped for a summary), and detail goes missing. So before that, a
-session hands off: the **context guard** hook tells it when, at the end of a turn. When it fires,
-don't start anything new. Hand off:
+session hands off: the **context guard** hook tells it when, during a long turn and again at the end
+of it. When it fires, don't start anything new. Hand off:
 
 1. **Write the handoff file:** what's done and in progress (files, branch, last commit, uncommitted
    work); decisions, with the owner's exact words; open questions; what's next; anything learned
    that belongs in CLAUDE.md. Start it with one line saying who should read it and what to read
    first.
 2. **Update the board** (hub) or **tell the hub** "handing over" (task).
-3. **Start the fresh session** with the same name, role and folder, told to read the handoff.
+3. **The fresh session** gets the same name and role, and is told to read the handoff. A hub starts its
+   own replacement; a task's is started by its hub.
 4. **Check it started,** then stop using the old one.
 
 | | Task session | Hub |
 | --- | --- | --- |
-| Handoff file | `<worktree>/.claude/hub/handoff-<n>.md`, first line: "Continue task `<name>`: read `<original brief>`, then this" | `.claude/hub/handoffs/hub-<YYYY-MM-DD-HHMM>.md` |
-| Fresh session, desktop app | `start_session` in the **same worktree** (not a new one), same title, told to read the handoff | `start_session` in the project folder, no worktree, titled `<Project> hub`, told it's the hub and to read CLAUDE.md, the board and the handoff |
+| Handoff file | `<project>/.claude/hub/handoffs/<name>-<n>.md`, first line: "Continue task `<name>`: read `<original brief>`, then this". Commit everything on your branch first | `.claude/hub/handoffs/hub-<YYYY-MM-DD-HHMM>.md` |
+| Fresh session, desktop app | The hub starts it: `start_session` with a new worktree from the task's branch, same title, told to read the brief and the handoff | `start_session` in the project folder, no worktree, titled `<Project> hub`, told it's the hub, to write `current-hub`, to read CLAUDE.md, the board and the handoff, and to message each running task |
 | Fresh session, terminal | Tell the owner to type `/clear` in this tab, then paste "Continue from `<handoff path>`" | The same, in the hub's tab |
 
 **Desktop app:** archiving a session also archives the sessions it started. A hub that hands over
-should detach the new hub first, and archive a hub only after every task it started has merged.
+should first detach the new hub and every task still running, and never archive unmerged work. It's
+finished only when exactly one hub is open. If the app won't let you start a session on this turn, offer it
+to the owner as a card.
 
 ## Asking the owner
 
-- One question at a time, with AskUserQuestion: options, your recommendation first, and "Other"
+**The asking test.** Ask only if the choice is hard to undo, costs money, reaches other people, or
+changes what the product is. Otherwise pick the sensible default, build it, and list it under
+"I chose". Releases, messages to other people, money and permanent deletes always need their yes.
+
+- One question at a time (except the map's open decisions, asked together), with AskUserQuestion: options, your recommendation first, and "Other"
   for them to say more.
 - Check every step yourself first, so the question is "try it with your own stuff", not "click X,
   do you see Y?".
+- A waiting question never holds up other work: carry on with anything that doesn't depend on it.
 - Deleting: move things to the Trash or Bin where you can, after their yes to "OK to delete
   <what>?". Commands that can't be undone (`rm -r` outside build folders, `git reset --hard`,
   force-push, `git branch -D`, SQL drops) need their yes in their own words, and the guard will
-  ask too.
+  ask too, or refuse and name a way that can be undone. Use that way; never work around the guard.
 
 ## Traps (and the fix)
 
@@ -285,6 +337,8 @@ should detach the new hub first, and archive a hub only after every task it star
   task's port or preview, and never hide a preview or test script's output.
 - **Two sessions fixed the same bug** in the same file. Before opening or freeing a task, check
   what every worktree is editing. When overlap appears, pick an order and tell both.
+- **Archiving a session archived the finished ones it had started,** and a task's "Ready to merge"
+  went to a hub that was gone. That's what `current-hub` is for: read it each time you report.
 - **A peer passed on the owner's approval** from a session that was later deleted. Verify
   approvals yourself whenever you can, and say so when you can't.
 - **Sessions started before a new rule didn't follow it.** Message every running task when a rule

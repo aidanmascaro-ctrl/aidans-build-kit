@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Start a brand-new project from a rough idea, the build-kit way. Find out who's building and what they already know, read their notes or knowledge base (a notes folder or Obsidian vault, Notion, Google Drive, websites), run a one-question-at-a-time pushback interview, pick the project-type kit (agents, plugins, connectors, self-check and preview), set up git and CLAUDE.md, write SPEC.md and DESIGN.md, build a first working version with a real self-check, then keep building one change at a time or several at once. Use when someone opens a session in a new or empty folder and describes something to build, says "new project", "start a project", "I've got an idea for…", "help me build…", or has just installed the build kit; and when they say "continue my project" in a folder whose kickoff isn't finished. Not for picking up an existing project.
+description: Start a brand-new project from a rough idea, the build-kit way. Find out who's building and what they already know, read their notes or knowledge base (a notes folder or Obsidian vault, Notion, Google Drive, websites), run a one-question-at-a-time pushback interview, pick the project-type kit (agents, plugins, connectors, self-check and preview), set up git and CLAUDE.md, write SPEC.md and DESIGN.md, make a clickable workflow map they sign before anything is built, build a first working version with a real self-check, then keep building one change at a time or several at once. Use when someone opens a session in a new or empty folder and describes something to build, says "new project", "start a project", "I've got an idea for…", "help me build…", or has just installed the build kit; and when they say "continue my project" in a folder whose kickoff isn't finished. Not for picking up an existing project.
 ---
 
 # Starting a new project
@@ -77,8 +77,8 @@ they've started.
 | 5. Research | Only if it would change what gets built | Nothing |
 | 6. The kit | Propose the tools for this kind of project; install what they pick | Say yes or pick |
 | 7. Set up | git, `.gitignore`, CLAUDE.md, first checkpoint | One yes |
-| 8. Spec and design | `SPEC.md`, and `DESIGN.md` for anything with a screen | Approve |
-| 9. First version | The skeleton, plus four real commands: build, test, self-check, preview | Try it |
+| 8. Plan and map | `SPEC.md`, and for anything with a screen `DESIGN.md` and a clickable map | Click through it and sign |
+| 9. First version | The map's journeys, plus four real commands: build, test, self-check, preview | Try it |
 | 10. Keep building | One change at a time, or several at once with the hub | Talk |
 
 ### 0. Where
@@ -256,7 +256,7 @@ the steps.
 5. Commit the kit's agents and skills in `.claude/`, so later work in other checkouts sees them.
 6. First checkpoint: `git add -A && git commit -m "chore: project setup"`.
 
-### 8. Spec and design
+### 8. Plan and map
 
 - **`SPEC.md`:** the goal in two lines; who it's for; what the first version does; what it doesn't
   do; milestones, each a short list of changes small enough to build and check one at a time; open
@@ -266,21 +266,33 @@ the steps.
   `ui-ux-pro-max` if it's installed. Avoid the generic AI look: purple gradients, glowing blobs,
   emoji labels, everything centred in cards. Once the screens work, run the `unslop` skill on
   them.
+- **The workflow map,** for anything with a screen: one page they can click through before it's real,
+  with numbered journeys (J1, J2…) that become the tests. Follow
+  `~/.claude/skills/hub-workflow/references/workflow-map.md`, and size it to the project.
 
-Show each one briefly (the key lines, not the whole file) and ask *Looks right* / *Change
-something*. Commit both.
+Show them the map, not the files: "Click through this. It's what I'll build. Anything wrong is easy to
+change now." Put the decisions still open in one short list, each with your pick, and ask *Signed,
+build it* / *Change something*. With no screen, show the key lines of SPEC.md and ask the same.
+**Nothing is built until they sign.** Record it in CLAUDE.md and commit it all.
 
 ### 9. First version
 
-Build the skeleton, then make four commands real and write them into CLAUDE.md:
+Build the first version from the signed map, and make four commands real. Write them into CLAUDE.md:
 - **build:** turns the code into the thing;
-- **test:** the checks that matter;
+- **test:** each journey on the map, as one named test. Write them first; they fail until it's built;
 - **self-check:** drives the real thing with throwaway data and saves a screenshot (or output
   file) at every step, into a folder you then look at. The kit says how for this kind of project;
 - **preview:** how they try it themselves: a local web address, an app build, an output file.
 
 Run each one before writing it down. This step matters most: without a working self-check, every
 change ends with "please click X and tell me what you see", and building stalls on them.
+
+For a website or web app, run the `app-tester` subagent before they see it (`websites.md`, next to the
+map reference): it uses the site like a first-time visitor. Fix what it finds and add each bug as a
+journey.
+
+Don't stop to ask about small choices while building. Pick the sensible default and list what you
+picked under "I chose".
 
 Then show them the first version: a screenshot or two, plus how to open it themselves. Ask: "Here's
 the first version. Is it the right start?" with *Yes* / *Change something*. After their yes:
@@ -292,8 +304,9 @@ remove the "Kickoff in progress" line from CLAUDE.md, set the kickoff note's fir
 Turn SPEC.md's first milestone into a list of changes. There are two ways to build them:
 
 - **One at a time, here** (the default, and best for a first milestone). For each change: build
-  it, run the self-check and look at every screenshot, show them the result and how to try it,
-  ask **one** question, and commit after their answer. CLAUDE.md's "How we work" says the same,
+  it, run the self-check and look at the screenshots, and get it reviewed. Low-risk changes (copy, styling,
+  layout) are then committed, and you show them the result. Hands-on ones (data, money, sign-in,
+  anything sent or deleted) wait for **one** question: how to try it, and does it work? CLAUDE.md's "How we work" says the same,
   so later sessions follow it too.
 - **Several at once.** When there are three or more independent changes and they want speed, load
   the `hub-workflow` skill (or read `~/.claude/skills/hub-workflow/SKILL.md` if it isn't loaded

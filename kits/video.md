@@ -41,7 +41,7 @@ them at their computer.
 Hot resource: **the video editor** (one task at a time, always), and the media drive. For
 code-based video, the composition's root file and `package.json`.
 
-## Hands-on (not approved from evidence alone)
+## Hands-on (waits until the owner has tried it)
 
 Everything that changes a project in the editor, a timeline, a grade, or media on the owner's
 drives. Final exports and uploads.

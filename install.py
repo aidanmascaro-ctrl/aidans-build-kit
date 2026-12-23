@@ -9,10 +9,11 @@ On Windows, type `python` where this says `python3`.
 
 What it touches:
   ~/.claude/skills/new-project, hub-workflow, unslop             (each marked with a .build-kit file)
+  ~/.claude/agents/finder, checker, clerk, app-tester            (four helpers, each with a marker line)
   ~/.claude/hooks/build-kit/                                     (the four guard scripts)
   ~/.claude/settings.json                                        (hook entries; backed up first)
 
-It never overwrites a skill you already had under the same name, and it only ever edits or removes
+It never overwrites a skill or helper you already had under the same name, and it only ever edits or removes
 its own entries in settings.json. Set CLAUDE_CONFIG_DIR to install somewhere other than ~/.claude.
 """
 from __future__ import annotations
@@ -28,7 +29,9 @@ import time
 KIT = pathlib.Path(__file__).resolve().parent
 SKILLS = ["new-project", "hub-workflow", "unslop"]
 HOOK_FILES = ["block-destructive.py", "block-secret-dumps.py", "block-secret-writes.py", "context-guard.py"]
+AGENTS = ["finder", "checker", "clerk", "app-tester"]
 MARKER = ".build-kit"
+AGENT_MARKER = "<!-- installed by claude-build-kit -->"
 DEFAULT_HANDOFF = 120_000
 WINDOWS = os.name == "nt"
 PY = "python" if WINDOWS else "python3"  # what to type, for messages
@@ -40,6 +43,14 @@ def claude_dir() -> pathlib.Path:
 
 def hook_dir() -> pathlib.Path:
     return claude_dir() / "hooks" / "build-kit"
+
+
+def agent_file(name: str) -> pathlib.Path:
+    return claude_dir() / "agents" / f"{name}.md"
+
+
+def our_agent(path: pathlib.Path) -> bool:
+    return path.exists() and AGENT_MARKER in path.read_text(encoding="utf-8", errors="replace")
 
 
 def ours(hook: dict) -> bool:
@@ -67,6 +78,7 @@ def registrations(handoff_at: int) -> list[tuple[str, str | None, dict]]:
         ("PreToolUse", "Bash|PowerShell", cmd("block-destructive.py")),
         ("PreToolUse", "Write|Edit", cmd("block-secret-writes.py")),
         ("Stop", None, cmd("context-guard.py", "--handoff-at", str(handoff_at))),
+        ("PostToolUse", None, cmd("context-guard.py", "--handoff-at", str(handoff_at))),
         ("PreCompact", None, cmd("context-guard.py")),
         ("SessionStart", "compact", cmd("context-guard.py")),
     ]
@@ -152,6 +164,14 @@ def install(handoff_at: int) -> None:
         shutil.copytree(KIT / "skills" / name, dest)
         (dest / MARKER).write_text(f"Installed by the build kit from {KIT}. Delete this folder to remove it.\n")
         print(f"  skill {name}")
+    for name in AGENTS:
+        dest = agent_file(name)
+        if dest.exists() and not our_agent(dest):
+            print(f"  skipped helper {name}: you already have one with that name, so it was left alone")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KIT / "agents" / dest.name, dest)
+        print(f"  helper {name}")
     hook_dir().mkdir(parents=True, exist_ok=True)
     for name in HOOK_FILES:
         shutil.copy2(KIT / "hooks" / name, hook_dir() / name)
@@ -179,6 +199,10 @@ def uninstall() -> None:
         if (dest / MARKER).exists():
             shutil.rmtree(dest)
             print(f"  skill {name} removed")
+    for name in AGENTS:
+        if our_agent(agent_file(name)):
+            agent_file(name).unlink()
+            print(f"  helper {name} removed")
     if hook_dir().exists():
         shutil.rmtree(hook_dir())
         print("  guards removed")
@@ -196,6 +220,10 @@ def check() -> bool:
     for name in SKILLS:
         present = (home / "skills" / name / "SKILL.md").exists()
         print(f"  {'ok  ' if present else 'FAIL'} skill {name} {'installed' if present else 'missing'}")
+        ok &= present
+    for name in AGENTS:
+        present = agent_file(name).exists()
+        print(f"  {'ok  ' if present else 'FAIL'} helper {name} {'installed' if present else 'missing'}")
         ok &= present
     for name in HOOK_FILES:
         same = (hook_dir() / name).exists() and (hook_dir() / name).read_bytes() == (KIT / "hooks" / name).read_bytes()

@@ -40,23 +40,31 @@ MUST_DENY = [
     ("diskutil eraseDisk APFS Blank disk4", PROJECT),
     ("dd if=/dev/zero of=/dev/disk4 bs=1m", PROJECT),
     ("mkfs.ext4 /dev/sdb1", PROJECT),
+    ("git checkout .", PROJECT),                     # `git stash push` does the same, undoably
+    ("git checkout -- src", PROJECT),
+    ("git restore .", PROJECT),
 ]
 
-MUST_ASK = [
+# Refused where the computer has a `trash` command (undoable), asked about where it doesn't.
+TRASH_INSTEAD = [
     ("rm -rf src", PROJECT),
     ("rm -rf .", PROJECT),
     ("rm -rf *", PROJECT),
     ('rm -rf "$UNKNOWN"', PROJECT),
     ("rm -rf ~/Library/Application\\ Support/My\\ App", PROJECT),
+    ("find . -name x | xargs rm -rf", PROJECT),
+    ("rm -r /Volumes/X/footage src", PROJECT),       # the external drive alone would only ask
+    ("rm -r src /Volumes/X/footage", PROJECT),
+]
+
+MUST_ASK = [
+    ("rm -rf /Volumes/X/footage", PROJECT),
     ('rm "/Volumes/External/footage/A001.mov"', PROJECT),   # non-recursive, external drive
     ("git reset --hard HEAD~3", PROJECT),
     ("git push --force origin main", PROJECT),
     ("git push -f", PROJECT),
     ("git push origin +main", PROJECT),
     ("git clean -fdx", PROJECT),
-    ("git checkout .", PROJECT),
-    ("git checkout -- src", PROJECT),
-    ("git restore .", PROJECT),
     ("git branch -D feature/x", PROJECT),
     ("git stash clear", PROJECT),
     ("git stash drop", PROJECT),
@@ -66,12 +74,13 @@ MUST_ASK = [
     ("supabase db reset --linked", PROJECT),
     ("gh repo delete someone/old-site --yes", PROJECT),
     ("vercel rm my-app --yes", PROJECT),
-    ("find . -name x | xargs rm -rf", PROJECT),
     # Quoting the parser can't follow: a hard block is downgraded to a question.
     ("echo \"a ; rm -rf ~ ; echo 'b", PROJECT),
 ]
 
 MUST_ALLOW = [
+    ("trash src", PROJECT),                          # what the refusals point to
+    ("git stash push -- src", PROJECT),
     ("rm -rf node_modules dist .next", PROJECT),
     ("rm -rf build 2>/dev/null", PROJECT),                     # redirect is not a target
     ("rm -rf target/debug", PROJECT + "/core"),            # inside Rust build output
@@ -199,13 +208,15 @@ def run(cases, want):
 run(MUST_DENY, "deny")
 run(MUST_ASK, "ask")
 run(MUST_ALLOW, "allow")
+for guard.HAS_TRASH, want in [(True, "deny"), (False, "ask")]:  # ends False: Windows has no `trash`
+    run(TRASH_INSTEAD, want)
 real_home, guard.HOME = guard.HOME, WIN_HOME
 run(WIN_MUST_DENY, "deny")
 run(WIN_MUST_ASK, "ask")
 run(WIN_MUST_ALLOW, "allow")
 guard.HOME = real_home
 
-deny, ask, allow = (len(MUST_DENY) + len(WIN_MUST_DENY), len(MUST_ASK) + len(WIN_MUST_ASK),
+deny, ask, allow = (len(MUST_DENY + WIN_MUST_DENY + TRASH_INSTEAD), len(MUST_ASK + WIN_MUST_ASK + TRASH_INSTEAD),
                     len(MUST_ALLOW) + len(WIN_MUST_ALLOW))
 total = deny + ask + allow
 if failures:

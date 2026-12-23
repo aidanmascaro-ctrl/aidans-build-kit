@@ -27,6 +27,8 @@ THEIRS = {
 (T / "settings.json").write_text(json.dumps(THEIRS))
 (T / "skills" / "hub-workflow").mkdir(parents=True)
 (T / "skills" / "hub-workflow" / "SKILL.md").write_text("my own hub skill")
+(T / "agents").mkdir()
+(T / "agents" / "finder.md").write_text("my own finder")
 
 
 def run(*args):
@@ -58,11 +60,14 @@ s = settings()
 assert s["model"] == "sonnet", "unrelated settings are kept"
 assert "my-own-check.sh" in commands(s) and "say done" in commands(s), "their own hooks are kept"
 kit_cmds = [c for c in commands(s) if "build-kit" in c]
-assert len(kit_cmds) == 6, kit_cmds
-assert any("--handoff-at 120000" in c for c in kit_cmds)
+assert len(kit_cmds) == 7, kit_cmds
+assert sum("--handoff-at 120000" in c for c in kit_cmds) == 2
 assert (T / "skills" / "hub-workflow" / "SKILL.md").read_text() == "my own hub skill", "their skill untouched"
 assert "skipped skill hub-workflow" in out
 assert (T / "skills" / "new-project" / ".build-kit").exists()
+assert (T / "agents" / "finder.md").read_text() == "my own finder", "their helper untouched"
+assert "skipped helper finder" in out
+assert all((T / "agents" / n).exists() for n in ["checker.md", "clerk.md", "app-tester.md"])
 assert all((T / "hooks" / "build-kit" / n).exists() for n in
            ["block-destructive.py", "block-secret-dumps.py", "block-secret-writes.py", "context-guard.py"])
 assert list(T.glob("settings.json.bak-build-kit-*")), "a backup was made"
@@ -78,8 +83,8 @@ assert run_hook(guard, {"tool_name": "Bash", "tool_input": {"command": "git stat
 code, out = run("--handoff-at", "300000")
 assert code == 0, out
 kit_cmds = [c for c in commands(settings()) if "build-kit" in c]
-assert len(kit_cmds) == 6, "running again adds nothing twice"
-assert any("--handoff-at 300000" in c for c in kit_cmds), "a re-run updates the handoff point"
+assert len(kit_cmds) == 7, "running again adds nothing twice"
+assert sum("--handoff-at 300000" in c for c in kit_cmds) == 2, "a re-run updates the handoff point"
 
 assert run("--handoff-at", "lots")[0] != 0
 assert run("--handoff-at")[0] != 0
@@ -95,6 +100,7 @@ assert settings() == THEIRS, ("uninstall restores their settings exactly", setti
 assert not (T / "skills" / "new-project").exists()
 assert (T / "skills" / "hub-workflow" / "SKILL.md").exists(), "uninstall never removes their skill"
 assert not (T / "hooks" / "build-kit").exists()
+assert [p.name for p in (T / "agents").iterdir()] == ["finder.md"], "uninstall leaves only their helper"
 
 (T / "settings.json").write_text("{ not json")
 code, out = run()

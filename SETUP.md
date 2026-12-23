@@ -114,8 +114,8 @@ Check everything again and tell them it's all there.
 
 ### Step 3. Install the build kit
 
-Say: "Now the build kit itself: three skills that tell me how to run a project with you, and four
-guards that keep your work safe."
+Say: "Now the build kit itself: three skills that tell me how to run a project with you, four
+helpers for the smaller jobs, and four guards that keep your work safe."
 
 ```bash
 git clone --depth 1 https://github.com/aidanmascaro-ctrl/claude-build-kit ~/.claude/build-kit
@@ -131,15 +131,17 @@ python3 ~/.claude/build-kit/install.py --check
 On Windows, type `python` instead of `python3` (and `$HOME` for `~` in PowerShell). If you know this session has a
 1M-token context window, add `--handoff-at 300000` to the first command. Every line of the check
 should say `ok`; if one fails, fix it (usually by running the installer again) before going on.
-If the installer skipped a skill because one with that name already exists, tell them which.
+If the installer skipped a skill or helper because one with that name already exists, tell them which.
 
 Then explain what they now have, in plain words:
 - **Three skills:** one for starting a project (from idea to first version), one for building
   several changes at once, and `unslop`, which makes screens look designed rather than generic.
+- **Four helpers:** one finds things, one runs the checks, one does the tidying, and one tries your
+  website the way a stranger would. Most run on smaller models, so your plan goes further.
 - **Secret guards:** stop me from ever showing a password or key in the chat, or saving one into
   a file that could end up online.
-- **Delete guard:** stops anything that would wipe their files, and asks them first before
-  anything risky.
+- **Delete guard:** stops anything that would wipe their files, sends other deletes to the Bin where
+  it can, and asks them first before anything that can't be undone.
 - **Long-chat guard:** when a chat gets long, I save notes and carry on in a fresh session, so
   nothing gets forgotten.
 
@@ -148,7 +150,8 @@ Then explain what they now have, in plain words:
 Say: "Plugins are add-ons that give me extra skills. These ones help with almost every project:"
 - **mattpocock-skills:** lets me interview you properly about your idea, and test and fix code.
 - **ui-ux-pro-max:** a design library, so anything with a screen looks designed, not generic.
-- **playwright:** lets me open and click through websites to check my own work.
+- **Playwright:** lets me open and click through websites to check my own work. (A small free program
+  from Microsoft, not a plugin.)
 - **ponytail:** keeps my changes small and simple, so there's less that can break, and I end each
   reply by saying what I skipped or didn't check. It's on in every chat; say "normal mode" to
   switch it off for that chat.
@@ -162,16 +165,17 @@ Ask: *Install the starter pack (Recommended)* / *Let me pick* / *Skip for now*. 
 claude plugin install mattpocock-skills@claude-plugins-official
 claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
 claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill
-claude plugin install playwright@claude-plugins-official
 claude plugin marketplace add DietrichGebert/ponytail
 claude plugin install ponytail@ponytail
 git clone --depth 1 https://github.com/msitarzewski/agency-agents ~/.claude/agency-agents
 claude plugin list
+npm install -g @playwright/cli@latest && playwright-cli install-browser
 ```
 
 `ui-ux-pro-max` and `ponytail` come from their authors' own marketplaces: glance at each README on
 GitHub first and say in a line what it adds. Ponytail runs on Node.js from step 2. Check
-`claude plugin list` shows all four. If one fails, tell them, carry on without it, and note it in
+`claude plugin list` shows all three, and that `playwright-cli --version` answers (if npm says
+permission denied, skip it and note it: only the website tester needs it). If one fails, tell them, carry on without it, and note it in
 the profile. If the command-line tool asks them to sign in, ask them to run `claude` once in
 Terminal and sign in with their Claude account.
 

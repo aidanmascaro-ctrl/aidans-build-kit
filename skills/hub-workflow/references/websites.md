@@ -30,8 +30,11 @@ Unlike a desktop app, every worktree can run its own site at the same time:
 
 ## Self-check
 
-Build a scripted checker early in the project. A small Playwright script (e.g.
-`scripts/site-check.mjs`) or a browser tool works. For every page the change touches, it:
+Each project keeps **one committed command** (its own `npx playwright test`, or a small script such as
+`scripts/site-check.mjs`). It starts the site on throwaway data, signs in, checks, takes screenshots
+and stops the site. Tasks add a case to it and never write a second one. It takes a page or test name,
+so a task runs only what it changed while building and the full set once at the end. Each journey on
+the map is one named test (`J3 …`). For every page the change touches, it:
 
 1. Loads the page at **desktop (1440 px)** and **phone (390 px)**, in **light and dark**, and
    saves a screenshot of each. Use a full-page screenshot when the page scrolls.
@@ -43,17 +46,24 @@ Build a scripted checker early in the project. A small Playwright script (e.g.
    - forms, filled with test data, go only to a local or test endpoint;
    - the title, description and og/twitter preview tags are present and the og image loads;
    - pages that change per visitor (logged in or out, empty or full) are checked in each state.
-3. Writes a short report and a contact sheet of all the screenshots, so a session can look at
-   every one and send them to the owner.
+3. Prints the failures and a pass count, and saves the screenshots to a git-ignored folder.
 
-Look at the screenshots yourself; passing checks don't prove it looks right. Never use real
+Look at the screenshots of anything visual; passing checks don't prove it looks right. Never use real
 customer data or real accounts, and never send real emails or payments.
 
-## Showing the owner
+## The app-tester: someone who has never seen the code
 
-Send the contact sheet or the key screenshots, captioned. Then ask one question with the
-preview address: "Open <address> on your laptop and phone. Does the <page> look and work the
-way you want?" Offer *Looks right* / *Needs changes* / *Couldn't check*.
+Once per mapped feature, after its journeys pass, run the `app-tester` subagent. It uses
+`playwright-cli` (`npm install -g @playwright/cli`). Give it only: the journeys in plain words, the
+127.0.0.1 address of a copy on made-up data, a made-up sign-in, and a session name. Never the code or
+what you're worried about. Fix what's broken, and add each bug to the check command as a new journey.
+Small confusing things: fix them. Bigger ones: show the owner when they try it.
+
+## Showing the owner (hands-on work only)
+
+Send a key screenshot, captioned. Then ask one question with the preview address: "Open <address> on
+your laptop and phone. Does the <page> look and work the way you want?" Offer *Works* / *Doesn't work* /
+*Couldn't try*.
 
 ## Review: what ships to visitors
 

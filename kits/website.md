@@ -11,21 +11,22 @@ Sites and web apps: landing pages, portfolios, shops, dashboards, small SaaS app
 | Minimal Change Engineer | `engineering/engineering-minimal-change-engineer.md` | Small fixes |
 | Code Reviewer | `engineering/engineering-code-reviewer.md` | Reviews each change |
 | AI-Generated Code Security Auditor | `security/security-ai-generated-code-auditor.md` | Security review of each change |
-| Evidence Collector | `testing/testing-evidence-collector.md` | "Is it really done?", from screenshots |
+| Evidence Collector | `testing/testing-evidence-collector.md` | "Is it really done?", from the self-check |
 | Backend Architect | `engineering/engineering-backend-architect.md` | Only if there's a database or API |
 
 ## Plugins (see EXTRAS.md for install lines)
 
 - **Recommended:** `ui-ux-pro-max` (a design system instead of defaults). The kit's own `unslop`
   skill polishes each screen once it works.
-- **Optional:** `playwright` (lets Claude click around the site by hand, beyond the scripted
-  self-check), `claude-seo` (if search traffic matters), `cloudflare` (if it's hosted there),
+- **Optional:** `playwright` (a second way to drive a browser, if the script and `playwright-cli`
+  can't do something), `claude-seo` (if search traffic matters), `cloudflare` (if it's hosted there),
   `mattpocock-skills`.
 
 ## Tools
 
 Node.js (`node -v`). The self-check uses the Playwright library from npm, so it needs no plugin:
-`npm i -D playwright && npx playwright install chromium`.
+`npm i -D @playwright/test && npx playwright install chromium`. The `app-tester` helper uses
+`playwright-cli` (`npm install -g @playwright/cli`).
 
 ## Connectors and accounts
 
@@ -34,9 +35,10 @@ the account). A database only if it needs one: Supabase is the usual pick.
 
 ## Self-check
 
-A Playwright script (`scripts/site-check.mjs`) that loads every changed page at 1440 px and 390 px,
-light and dark, screenshots each, and checks console errors, failed requests, phone overflow,
-images, links and meta tags. Full recipe: `~/.claude/skills/hub-workflow/references/websites.md`.
+One committed Playwright command (`npx playwright test`, or `scripts/site-check.mjs`), with each journey
+on the map as one named test. It also loads every changed page at 1440 px and 390 px,
+light and dark, takes screenshots, and checks console errors, failed requests, phone overflow,
+images, links and meta tags. It prints only failures and a pass count. Full recipe: `~/.claude/skills/hub-workflow/references/websites.md`.
 
 ## Preview
 
@@ -54,7 +56,7 @@ Hot resources: none locally (every task has its own port). The production deploy
 
 `node_modules/`, `.next/`, `dist/`, `.vercel/`, `.netlify/`, test screenshots folder.
 
-## Hands-on (not approved from evidence alone)
+## Hands-on (waits until the owner has tried it)
 
 Forms that send or store data, sign-in, payments, analytics and tracking scripts, DNS and deploy
 settings.

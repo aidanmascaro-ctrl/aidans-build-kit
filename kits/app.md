@@ -48,7 +48,7 @@ A test build installed beside any real copy, under its own name or bundle ID (e.
 Hot files: the Xcode project file, `Package.swift` or `package.json`, the app's entry point and
 settings. Hot resources: **the test build** (one installed at a time), the simulator.
 
-## Hands-on (not approved from evidence alone)
+## Hands-on (waits until the owner has tried it)
 
 Anything that moves, deletes or uploads the owner's files; permissions and entitlements; signing,
 notarization and store releases; payments.

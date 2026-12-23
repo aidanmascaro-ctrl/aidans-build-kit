@@ -5,9 +5,11 @@ Why: when a chat gets long, Claude Code compacts it, swapping the history for a 
 goes missing and the session starts to drift. Handing off to a fresh session that reads a written
 handoff file keeps the exact decisions and open items.
 
-One script, three events (install.py registers it in ~/.claude/settings.json):
+One script, four events (install.py registers it in ~/.claude/settings.json):
   Stop          past the handoff point, tell the session to hand off now. Once per point, then
-                again every 50k tokens if ignored. Only between turns, never mid-task.
+                again every 50k tokens if ignored.
+  PostToolUse   the same warning during a turn, so one very long turn can't run far past the
+                point. Counted separately, so Stop still speaks after it.
   PreCompact    never blocks. Tells the summary what to keep, in case a compaction happens anyway.
   SessionStart  after a compaction: the summary may be wrong, so re-read the files first.
 
@@ -29,12 +31,13 @@ REPEAT = 50_000
 STATE = os.path.expanduser("~/.claude/state/context-guard")
 
 HANDOFF_STEPS = (
-    "1. Write a handoff file: in the project's .claude/hub/handoffs/<date-time>.md (a task session "
-    "in a worktree writes .claude/hub/handoff-<n>.md in its worktree). Start it with one line saying "
+    "1. Write a handoff file: .claude/hub/handoffs/<date-time>.md in the project's main folder, never "
+    "in a worktree (that gets deleted with its session). Start it with one line saying "
     "who should read it. Put in: what's done, what's in progress (files, branch, last commit, "
     "uncommitted work), decisions with the user's exact words, open questions, and what's next. "
-    "2. If you're a hub, update .claude/hub/board.md; if you're a task session, tell your hub. "
-    "3. Start the fresh session, told to read that file: in the Claude desktop app use start_session "
+    "2. If you're a hub, update .claude/hub/board.md; if you're a task session, commit, "
+    "tell your hub and stop: the hub starts your replacement. "
+    "3. Otherwise start the fresh session, told to read that file: in the Claude desktop app use start_session "
     "(same title, folder and role); in a terminal, tell the user to type /clear and then paste "
     "\"Continue from <the handoff file's path>\". "
     "If this session's job is already done, say so in one line and stop instead.")
@@ -109,11 +112,11 @@ def state_file(session_id: str):
     return os.path.join(STATE, session_id + ".json") if re.fullmatch(r"[\w-]{1,80}", session_id or "") else None
 
 
-def on_stop(p: dict, point: int = DEFAULT_POINT):
-    if p.get("stop_hook_active"):
-        return None                  # already continuing because of a Stop hook: never loop
+def past_point(p: dict, point: int, key: str = ""):
+    """Tokens used, if this session is due a nudge now, else None. `key` keeps separate counts."""
     tokens = context_tokens(p.get("transcript_path") or "")
-    sf = state_file(p.get("session_id") or "")
+    sid = p.get("session_id") or ""
+    sf = state_file(sid + key) if sid else None
     last = None
     if sf:
         try:
@@ -132,7 +135,26 @@ def on_stop(p: dict, point: int = DEFAULT_POINT):
                     json.dump({"nudged_at": new}, f)
         except OSError:
             pass
-    if not nudge:
+    return tokens if nudge else None
+
+
+def on_tool(p: dict, point: int = DEFAULT_POINT):
+    if p.get("agent_id"):
+        return None                  # a subagent's tool call: the warning is for the main session
+    tokens = past_point(p, point, "-turn")
+    if not tokens:
+        return None
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": (
+        f"Context guard: this chat is at {tokens // 1000}k tokens, past its {point // 1000}k handoff "
+        "point, in the middle of a turn. Start nothing new. If only the final check and commit are "
+        "left, finish them; otherwise stop at the next safe point and hand off. " + HANDOFF_STEPS)}}
+
+
+def on_stop(p: dict, point: int = DEFAULT_POINT):
+    if p.get("stop_hook_active"):
+        return None                  # already continuing because of a Stop hook: never loop
+    tokens = past_point(p, point)
+    if not tokens:
         return None
     return {"decision": "block", "reason": (
         f"Context guard: this chat is at {tokens // 1000}k tokens, past its {point // 1000}k "
@@ -164,6 +186,8 @@ def main() -> None:
     event = p.get("hook_event_name")
     if event == "Stop":
         out = on_stop(p, handoff_point(sys.argv[1:]))
+    elif event == "PostToolUse":
+        out = on_tool(p, handoff_point(sys.argv[1:]))
     elif event == "PreCompact":
         out = on_precompact(p)
     elif event == "SessionStart":

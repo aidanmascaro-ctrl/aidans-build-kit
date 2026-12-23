@@ -33,6 +33,6 @@ deck or a page.
 
 None.
 
-## Hands-on (not approved from evidence alone)
+## Hands-on (waits until the owner has tried it)
 
 Anything sent to other people, posted publicly, or that spends money.

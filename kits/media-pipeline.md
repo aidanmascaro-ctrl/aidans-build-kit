@@ -34,7 +34,7 @@ Hot files: the build manifest (`package.json`, `pyproject.toml`, `Cargo.toml`), 
 entry point. Hot resources: the GPU or a local model if only one fits in memory, any shared cache
 folder.
 
-## Hands-on (not approved from evidence alone)
+## Hands-on (waits until the owner has tried it)
 
 Anything that writes to source media or the owner's drives, deletes outputs, uploads, or calls a
 paid API in bulk.

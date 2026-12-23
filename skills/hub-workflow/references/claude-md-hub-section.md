@@ -7,8 +7,8 @@ Add this below the rest of a project's CLAUDE.md when it starts using the hub, a
 ````markdown
 ## Several tasks at once: hub and task sessions
 
-Uses the `hub-workflow` skill. Nothing reaches `main` without the owner's yes, and nothing is
-pushed or deployed without their go in their own words.
+Uses the `hub-workflow` skill. Nothing is pushed or deployed without the owner's go in their own
+words.
 
 - **Hub:** the "<Project> hub" session in the project folder, on `main`. It writes everything the
   owner says on the board first, then sorts, plans, opens task sessions, passes messages on and
@@ -18,13 +18,20 @@ pushed or deployed without their go in their own words.
 - **Board:** `.claude/hub/board.md`, with briefs in `.claude/hub/briefs/`, reports in
   `.claude/hub/reports/`, handoffs in `.claude/hub/handoffs/` and research in
   `.claude/hub/research/` (all git-ignored).
+- **Map:** <link or path, signed <date>, journeys J1 to J<n> | none yet>. One per project, the source of
+  truth until release: a changed rule is changed there first, and nobody makes another.
+- **Merging:** low-risk work merges on passing checks. Hands-on work waits until the owner has tried
+  it. Mapped features are built on `feature/<name>`, and the owner tries the whole feature once.
+- **Asking:** only if it's hard to undo, costs money, reaches other people or changes what the product
+  is. Otherwise pick the default and list it under "I chose".
 - **Caps:** at most <3> tasks building at once, and at most <3> waiting for the owner to try.
 - **Hot files** (two tasks never edit these at once): `<file>`, `<file>`, `<file>`.
 - **Hot resources** (one task at a time): <the simulator | the database on :5432 | none>.
 - **Preview ports:** each task gets its own from <5101–5120>, bound to 127.0.0.1. <Or: one preview
   slot; replace another task's preview only when the owner says so.>
 
-The hub merges one branch at a time, after checking the owner's answer:
+The hub merges one branch at a time, after its checks pass (low-risk) or after checking
+the owner's "works" (hands-on):
 
 ```bash
 git -C <worktree> rebase main

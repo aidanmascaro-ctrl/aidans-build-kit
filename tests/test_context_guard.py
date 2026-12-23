@@ -83,6 +83,21 @@ assert stop(transcript("j", [assistant(301_000)]), sid="big", point=300_000)
 assert stop(transcript("k", [assistant(400_000)]), sid="../../evil") is not None  # bad id: no state file
 assert not any("evil" in n for n in os.listdir(T))
 
+# --- PostToolUse: warns mid-turn, once per point, without using up the Stop nudge ---
+def tool(path, sid="p1", **kw):
+    return guard.on_tool({"hook_event_name": "PostToolUse", "session_id": sid, "transcript_path": path,
+                          "cwd": PROJECT, **kw}, POINT)
+
+
+assert tool(transcript("l", [assistant(POINT - 1)])) is None
+over = transcript("m", [assistant(130_000)])
+assert tool(over, agent_id="a1") is None, "subagent calls are skipped and don't use up the warning"
+out = tool(over)["hookSpecificOutput"]
+assert out["hookEventName"] == "PostToolUse" and "130k" in out["additionalContext"], out
+assert tool(over) is None, "once per point"
+assert stop(over, sid="p1"), "Stop still nudges after the mid-turn warning"
+assert tool(transcript("n", [assistant(181_000)])), "again 50k later"
+
 # --- PreCompact never blocks ---
 for trigger in ("auto", "manual"):
     out = guard.on_precompact({"trigger": trigger, "transcript_path": p})
@@ -112,8 +127,11 @@ assert out["decision"] == "block"
 assert os.path.exists(os.path.join(T, ".claude/state/context-guard/sub.json"))
 assert run(json.dumps({"hook_event_name": "Stop", "session_id": "sub2", "cwd": PROJECT,
                        "transcript_path": big}), "--handoff-at", "300000") == "", "custom point via argv"
+out = json.loads(run(json.dumps({"hook_event_name": "PostToolUse", "session_id": "sub3", "cwd": PROJECT,
+                                 "transcript_path": big}), "--handoff-at", "200000"))
+assert "past its 200k" in out["hookSpecificOutput"]["additionalContext"], out
 assert "exact words" in run(json.dumps({"hook_event_name": "PreCompact", "trigger": "auto",
                                          "transcript_path": big}))
 assert run("not json") == "" and run("{}") == "" and run('{"hook_event_name": "Stop"}') == ""
 
-print("PASS: context guard: size reading, handoff point, Stop nudges, PreCompact, SessionStart, subprocess")
+print("PASS: context guard: size reading, handoff point, Stop nudges, mid-turn warning, PreCompact, SessionStart, subprocess")

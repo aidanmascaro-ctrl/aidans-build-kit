@@ -39,15 +39,15 @@ in yourself; Claude never asks for your password.
 
 ## Plugins
 
-The first four (`ponytail`, `mattpocock-skills`, `playwright`, `ui-ux-pro-max`) are the **starter
-pack**, with Agency Agents: first-time setup installs them for everyone, unless you skipped it.
+`ponytail`, `mattpocock-skills` and `ui-ux-pro-max` are the **starter pack**, with Agency Agents and
+`playwright-cli` (under Tools below): first-time setup installs them for everyone, unless you skipped it.
 They're listed here so you can add one later.
 
 | Plugin | What it does | Good for | Install |
 | --- | --- | --- | --- |
 | `ponytail` | "Lazy senior developer" mode: keeps every change small and simple, ends each reply with what it skipped, plus `/ponytail-review`. On in every chat; say "normal mode" to switch it off for one chat | Every project (starter pack) | `claude plugin marketplace add DietrichGebert/ponytail` then `claude plugin install ponytail@ponytail` |
 | `mattpocock-skills` | `grilling` (the pushback interview), `tdd`, `prototype`, `diagnosing-bugs`, `code-review` | Any code project | `claude plugin install mattpocock-skills@claude-plugins-official` |
-| `playwright` | Drives a real browser, so Claude can click through your site and screenshot it | Websites, web apps | `claude plugin install playwright@claude-plugins-official` |
+| `playwright` | A second way for Claude to drive a real browser. The starter pack's `playwright-cli` does the same job and fills up the chat less | Websites, when the CLI isn't enough | `claude plugin install playwright@claude-plugins-official` |
 | `ui-ux-pro-max` | Searchable design database (styles, palettes, font pairings, UX rules) that produces a design system | Anything with a screen | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` then `claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill` |
 | `context7` | Up-to-date docs for code libraries | Code projects using fast-moving libraries | `claude plugin install context7@claude-plugins-official` |
 | `claude-seo` | SEO audits, schema, sitemaps, content checks | Sites that need search traffic | `claude plugin marketplace add AgriciDaniel/claude-seo` then `claude plugin install claude-seo@agricidaniel-claude-seo` |
@@ -90,6 +90,7 @@ engineering, design, marketing, product, sales, security, testing, game developm
 | GitHub CLI (`gh`) | Putting a project on GitHub, when you want to | cli.github.com |
 | Node.js | Most websites and web apps | nodejs.org, or `brew install node` |
 | Python 3 | The kit's installer and guards; lots of scripts | python.org, or `brew install python` |
+| `playwright-cli` | Lets the `app-tester` helper use your website like a visitor (starter pack) | `npm install -g @playwright/cli` |
 | ffmpeg | Anything with video or audio | `brew install ffmpeg` |
 | An Obsidian vault, or any notes folder | A knowledge base Claude can read | obsidian.md (it's just a folder of Markdown files) |
 

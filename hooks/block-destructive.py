@@ -7,7 +7,9 @@ The idea comes from gstack's /careful (MIT); this is a fresh, smaller version.
 
 Two tiers:
   deny  no task needs it: wiping /, the home folder, a top-level home or
-        system folder, or a disk.
+        system folder, or a disk. Also anything with an undoable twin, so nobody
+        has to be asked: `rm -r` in a project where `trash` exists, and
+        `git checkout --` or `git restore` across a folder (use `git stash push`).
   ask   sometimes legitimate: the user confirms in the permission prompt.
 
 Commands are read in order, like the shell: `cd` and `X=...` are tracked, so
@@ -99,8 +101,10 @@ CMD_FLAGS = {"del", "erase", "rd", "rmdir"}  # take cmd-style flags: rd /s /q
 RM_SHORT = re.compile(r"-[dfiIPrRvWx]+")      # rm's own short flags, bundled: -rf, -Rfv
 
 # Windows has no `trash` command, and older Macs don't either: then the advice is to ask.
-TRASH_TIP = (" `trash <path>` moves it to the Bin instead, which can be undone." if shutil.which("trash")
+HAS_TRASH = bool(shutil.which("trash"))
+TRASH_TIP = (" `trash <path>` moves it to the Bin instead, which can be undone." if HAS_TRASH
              else " Ask the user first, or move it somewhere they can check before it's gone for good.")
+STASH_TIP = " `git stash push -- <path>` sets the changes aside instead, which can be undone."
 
 
 # ---------- parsing ----------
@@ -239,19 +243,21 @@ def check_rm(name: str, args: list[str], env: dict[str, str]) -> tuple[str, str]
         if recursive and posixpath.dirname(low) in homes:
             return "deny", f"deletes {t}, a whole top-level folder in your home.{TRASH_TIP}"
         if p.startswith("/Volumes/"):
-            verdict = ("ask", f"deletes {t} on an external drive.{TRASH_TIP}")
-        elif recursive and not verdict:
-            verdict = ("ask", f"recursively deletes {t}.{TRASH_TIP}")
+            verdict = verdict or ("ask", f"deletes {t} on an external drive.{TRASH_TIP}")
+        elif recursive and HAS_TRASH:  # beats an earlier "ask": one yes must not cover both
+            verdict = ("deny", f"recursively deletes {t}.{TRASH_TIP}")
+        elif recursive:
+            verdict = verdict or ("ask", f"recursively deletes {t}.{TRASH_TIP}")
     return verdict
 
 
 def broad(paths: list[str]) -> bool:
     """A whole tree or folder, not one named file. shortcut: guesses "folder" from a missing
-    file extension, so `Makefile` asks too; check the real path if that gets noisy."""
+    file extension, so `Makefile` is blocked too; check the real path if that gets noisy."""
     return any(p in (".", ":/", "*") or p.endswith("/") or "." not in posixpath.basename(p) for p in paths)
 
 
-def check_git(args: list[str], env: dict[str, str]) -> str | None:
+def check_git(args: list[str], env: dict[str, str]) -> tuple[str, str] | None:
     while args and args[0].startswith("-"):  # global options: -C dir, -c k=v, --no-pager
         args = args[2:] if args[0] in ("-C", "-c") else args[1:]
     if not args:
@@ -259,24 +265,24 @@ def check_git(args: list[str], env: dict[str, str]) -> str | None:
     sub, rest = args[0], args[1:]
     paths = rest[rest.index("--") + 1:] if "--" in rest else [a for a in rest if not a.startswith("-")]
     if sub == "push" and ("--force" in rest or "-f" in rest or any(a.startswith("+") for a in rest)):
-        return "force-pushes, which can overwrite commits on the remote (--force-with-lease is allowed)"
+        return "ask", "force-pushes, which can overwrite commits on the remote (--force-with-lease is allowed)"
     if sub == "reset" and "--hard" in rest:
-        return "discards uncommitted changes (git reset --hard)"
+        return "ask", "discards uncommitted changes (git reset --hard)"
     if sub == "clean" and any(a == "--force" or re.fullmatch(r"-[a-zA-Z]*f[a-zA-Z]*", a) for a in rest):
-        return "deletes untracked files (git clean -f)"
+        return "ask", "deletes untracked files (git clean -f)"
     # One named file is an agent undoing its own edit; a folder or `.` can wipe real work.
     if sub == "checkout" and ("." in rest or ("--" in rest and broad(paths))):
-        return "discards uncommitted changes across a folder (git checkout --)"
+        return "deny", f"discards uncommitted changes across a folder (git checkout --).{STASH_TIP}"
     if sub == "restore" and not ("--staged" in rest and "--worktree" not in rest and "-W" not in rest):
         if paths and broad(paths):
-            return "discards uncommitted changes across a folder (git restore)"
+            return "deny", f"discards uncommitted changes across a folder (git restore).{STASH_TIP}"
     if sub == "branch" and ("-D" in rest or ("--delete" in rest and "--force" in rest)):
-        return "force-deletes a branch that may not be merged (git branch -D)"
+        return "ask", "force-deletes a branch that may not be merged (git branch -D)"
     if sub == "stash" and (rest == ["drop"] or rest[:1] == ["clear"]):  # a named drop is fine
-        return "throws away stashed changes"
+        return "ask", "throws away stashed changes"
     if sub == "worktree" and rest[:1] == ["remove"] and ("--force" in rest or "-f" in rest):
         if not all(disposable(resolve(p, env)) for p in paths[1:]):
-            return "removes a worktree even though it has uncommitted changes"
+            return "ask", "removes a worktree even though it has uncommitted changes"
     return None
 
 
@@ -313,8 +319,7 @@ def judge(argv: list[str], env: dict[str, str], depth: int) -> tuple[str, str] |
     if name in REMOVERS:
         return check_rm(name, args, env)
     if name == "git":
-        why = check_git(args, env)
-        return ("ask", why) if why else None
+        return check_git(args, env)
     if name == "mkfs" or name.startswith("mkfs."):
         return "deny", "formats a disk"
     if name == "dd" and any(a.startswith("of=/dev/") for a in args):
