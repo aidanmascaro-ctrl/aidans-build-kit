@@ -30,14 +30,14 @@ describe your idea.
 
 ## How it works
 
-Here's a made-up example: a dog groomer who wants a booking page.
+Here's a made-up example: a house painter who needs a website for their business.
 
 ### 1. You say it
 
 Describe your idea, as roughly as you like. Claude reads any notes you point it to, then asks a few
 questions, one at a time.
 
-<p align="center"><img src="docs/pictures/say.png" width="480" alt="You: I groom dogs. I want people to book a slot from their phone. No double bookings. Claude asks: How long is one appointment? 1 hour (recommended), 2 hours, or depends on the dog."></p>
+<p align="center"><img src="docs/pictures/say.png" width="480" alt="You: I'm a house painter. I need a website that shows my work and lets people ask for a quote. Claude asks: What should people see first? Photos of my work (recommended), reviews, or who I am."></p>
 
 **Then Claude maps it:** every screen, what happens when something goes wrong, and the rule behind
 each one.
@@ -47,7 +47,7 @@ each one.
 Click through it like the real thing. Changing your mind is cheap here, because nothing is built
 yet. When it looks right, say "signed".
 
-<p align="center"><img src="docs/pictures/sign.png" width="480" alt="Two phone screens from the map. Pick a time: 9:00 is taken, 10:00 is chosen, 11:00 is free; rule: one dog at a time. Sorry, just taken: someone booked 10:00 before you, see other times; rule: whoever confirms first gets it. Below, for you to decide: closing day, Monday, my pick; cancel by, 24 hours before, my pick. You: Make it 48 hours. Signed."></p>
+<p align="center"><img src="docs/pictures/sign.png" width="480" alt="Two phone screens from the map. Ask for a quote: name, rooms and a Send button; rule: every request goes to your email. Nearly there: add a phone number so I can call you back; rule: no number, no request sent. Below, for you to decide: show prices, no, quotes only, my pick; area you cover, 20 miles, my pick. You: Make it 30 miles. Signed."></p>
 
 **Then Claude builds it** and tests everything on the map. For a website, a helper that has never
 seen the code also tries to use it, and makes mistakes on purpose. Claude fixes what it finds.
@@ -57,13 +57,13 @@ seen the code also tries to use it, and makes mistakes on purpose. Claude fixes 
 Use it for five minutes. Say "works", or say what's off. Claude lists the small choices it made for
 you, so you can change any of them.
 
-<p align="center"><img src="docs/pictures/try.png" width="480" alt="Ready to try: your booking page. Try this: book Biscuit in for a wash, on your phone. My checks: 8 of 8 pass. I chose: the button says Book a slot. You: Works! Make the button bigger."></p>
+<p align="center"><img src="docs/pictures/try.png" width="480" alt="Ready to try: your website. Try this: ask for a quote, on your phone. My checks: 8 of 8 pass. I chose: newest jobs show first. You: Works! Make the photos bigger."></p>
 
 ### 4. You release it
 
 Nothing goes online until you say so. Then Claude puts it live and checks that it works.
 
-<p align="center"><img src="docs/pictures/release.png" width="480" alt="You: Release it. Claude: Your booking page is live. Every page loads: checked. Test booking: went through. Map: updated to match."></p>
+<p align="center"><img src="docs/pictures/release.png" width="480" alt="You: Release it. Claude: Your website is live. Every page loads: checked. Test request: reached your email. Map: updated to match."></p>
 
 **Next time is shorter.** A new feature is added to the same map. A small fix skips the map: you
 ask, and Claude fixes it, checks it and tells you.
@@ -83,7 +83,7 @@ Research, videos and tools with no screen don't need a clickable map. You sign a
 Once your first version works, say **"be the hub"**. Then tell Claude everything on your mind. It
 writes it all on a board and builds several things side by side.
 
-<p align="center"><img src="docs/pictures/hub.png" width="480" alt="You: Prices look tiny. Add a photo page. And send people a reminder the day before. Claude: Got 3. Here's the board. Bigger prices: done, checks passed. Photo page: building. Reminders: ready for you to try."></p>
+<p align="center"><img src="docs/pictures/hub.png" width="480" alt="You: The text is tiny. Add a reviews page. And let people send photos of their rooms. Claude: Got 3. Here's the board. Bigger text: done, checks passed. Reviews page: building. Room photos: ready for you to try."></p>
 
 Each one uses some of your Claude plan. On a smaller plan, ask for two at a time.
 
