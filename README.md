@@ -10,8 +10,6 @@ This is a free set of instructions and safety checks for Claude Code, the part o
 make files and run programs on your computer. It shows you a clickable plan before it builds
 anything, checks its own work, and stops for you only when it matters.
 
-<p align="center"><img src="docs/pictures/flow.png" width="480" alt="You act four times. 1: you say it, your idea in your own words, and Claude maps it as a page you can click through. 2: you sign it, changing anything first, and Claude builds it, tests it and fixes what breaks. 3: you try it, five minutes with the real thing, and Claude fixes whatever you said was off. 4: you release it, only when you say so, and Claude puts it live, then checks that it works."></p>
-
 ## Start
 
 You need a [paid Claude plan](https://claude.com/pricing) and a Mac, Windows PC or Linux computer.
@@ -30,43 +28,20 @@ describe your idea.
 
 ## How it works
 
-Here's a made-up example: a house painter who needs a website for their business.
+<p><picture>
+  <source media="(max-width: 600px)" srcset="docs/pictures/flow-phone.png">
+  <img src="docs/pictures/flow-wide.png" width="100%" alt="You act four times, shown in yellow. You say it: your idea, in your own words. Claude maps it: a plan you can click through. You sign it: change anything, then say yes. Claude builds it: tests it and fixes what breaks. You try it: say works, or what's off. You release it: it goes live only when you say.">
+</picture></p>
 
-### 1. You say it
+1. **Say it.** Describe your idea, as roughly as you like. Claude reads any notes you point it to and
+   asks a few questions. Then it makes a **map**: every screen, and what happens when something goes wrong.
+2. **Sign it.** Click through the map. Changing your mind is cheap here, because nothing is built yet.
+   Say "signed", and Claude builds it, tests it and fixes what breaks.
+3. **Try it.** Use it for five minutes. Say "works", or say what's off. Claude also lists the small
+   choices it made for you, so you can change any of them.
+4. **Release it.** Nothing goes online until you say so. Then Claude puts it live and checks it works.
 
-Describe your idea, as roughly as you like. Claude reads any notes you point it to, then asks a few
-questions, one at a time.
-
-<p align="center"><img src="docs/pictures/say.png" width="480" alt="You: I'm a house painter. I need a website that shows my work and lets people ask for a quote. Claude asks: What should people see first? Photos of my work (recommended), reviews, or who I am."></p>
-
-**Then Claude maps it:** every screen, what happens when something goes wrong, and the rule behind
-each one.
-
-### 2. You sign the map
-
-Click through it like the real thing. Changing your mind is cheap here, because nothing is built
-yet. When it looks right, say "signed".
-
-<p align="center"><img src="docs/pictures/sign.png" width="480" alt="Two phone screens from the map. Ask for a quote: name, rooms and a Send button; rule: every request goes to your email. Nearly there: add a phone number so I can call you back; rule: no number, no request sent. Below, for you to decide: show prices, no, quotes only, my pick; area you cover, 20 miles, my pick. You: Make it 30 miles. Signed."></p>
-
-**Then Claude builds it** and tests everything on the map. For a website, a helper that has never
-seen the code also tries to use it, and makes mistakes on purpose. Claude fixes what it finds.
-
-### 3. You try it
-
-Use it for five minutes. Say "works", or say what's off. Claude lists the small choices it made for
-you, so you can change any of them.
-
-<p align="center"><img src="docs/pictures/try.png" width="480" alt="Ready to try: your website. Try this: ask for a quote, on your phone. My checks: 8 of 8 pass. I chose: newest jobs show first. You: Works! Make the photos bigger."></p>
-
-### 4. You release it
-
-Nothing goes online until you say so. Then Claude puts it live and checks that it works.
-
-<p align="center"><img src="docs/pictures/release.png" width="480" alt="You: Release it. Claude: Your website is live. Every page loads: checked. Test request: reached your email. Map: updated to match."></p>
-
-**Next time is shorter.** A new feature is added to the same map. A small fix skips the map: you
-ask, and Claude fixes it, checks it and tells you.
+**Next time is shorter.** A new feature is added to the same map. For a small fix, you just ask.
 
 ## What you can make
 
@@ -83,7 +58,10 @@ Research, videos and tools with no screen don't need a clickable map. You sign a
 Once your first version works, say **"be the hub"**. Then tell Claude everything on your mind. It
 writes it all on a board and builds several things side by side.
 
-<p align="center"><img src="docs/pictures/hub.png" width="480" alt="You: The text is tiny. Add a reviews page. And let people send photos of their rooms. Claude: Got 3. Here's the board. Bigger text: done, checks passed. Reviews page: building. Room photos: ready for you to try."></p>
+<p><picture>
+  <source media="(max-width: 600px)" srcset="docs/pictures/hub-phone.png">
+  <img src="docs/pictures/hub-wide.png" width="100%" alt="Several changes at once. You: The text is tiny. Add a reviews page. And let people send photos of their rooms. Bigger text: done, checks passed. Reviews page: Claude is building it. Room photos: ready for you to try.">
+</picture></p>
 
 Each one uses some of your Claude plan. On a smaller plan, ask for two at a time.
 

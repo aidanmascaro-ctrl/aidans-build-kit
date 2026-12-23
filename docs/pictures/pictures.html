@@ -1,107 +1,97 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>README pictures</title>
-<!-- Source for the README pictures. Open it to see them all; render.sh turns each section into a PNG.
-     640 px wide and drawn at 2x. Keep text at 22 px or more: a phone shows these at about half size. -->
+<!-- Source for the README pictures. render.sh draws each section twice: wide (830 px) for laptops and
+     narrow (360 px) for phones, both at 2x. Narrow the window to see the phone versions. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=block">
 <style>
-:root{--co:#1240e0;--you:#ffd23f;--ink:#0b0f1c;--soft:#4a5268;--zone:#e8edff;--line:#c9d3f5}
+:root{--co:#1240e0;--you:#ffd23f;--ink:#0b0f1c;--soft:#4a5268;--zone:#e6ecff;--line:#b9c6f2;--ok:#0a7a4b}
 *{box-sizing:border-box;margin:0}
 html{zoom:2}
-body{width:640px;font:24px/1.35 Inter,sans-serif;color:var(--ink)}
+body{font:13.5px/1.35 Inter,sans-serif;color:var(--ink)}
 body:has(:target) section:not(:target){display:none}
-section{background:var(--zone);padding:32px;display:grid;gap:18px}
-h1,h2,.act{font-family:"Space Grotesk",sans-serif;font-weight:600;line-height:1.1}
-h2{font-size:28px}
-.win{background:#fff;border:1px solid var(--line);padding:22px 24px;display:grid;gap:14px}
-.row{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:13px}
-.row b{font-weight:600;white-space:nowrap}.row span{color:var(--soft);text-align:right}
-.row .ok{color:#0a5f3c;font-weight:600}
-.bub{background:var(--you);padding:16px 20px;justify-self:end;max-width:88%}
-.pick{border:2px solid var(--line);padding:11px 16px}.pick.on{border-color:var(--co);background:var(--zone);font-weight:600}
+section{background:var(--co);padding:22px 24px 24px}
+h1,h2{font-family:"Space Grotesk",sans-serif;font-weight:600;line-height:1.1}
+h1{font-size:27px;color:#fff;margin-bottom:16px}
+h2{font-size:20px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.card{position:relative;background:#fff;padding:11px 11px 12px;display:flex;flex-direction:column;gap:3px}
+.card.you{background:var(--you)}
+.card:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid #fff;border-right:0}
+.who{font-size:12.5px;font-weight:600}
+.card svg{display:block;width:100%;margin:6px 0 7px;background:var(--zone)}
+.you svg{background:#fff}
+svg text{font-family:Inter,sans-serif;font-size:11px;fill:var(--ink)}
+svg .h{font-family:"Space Grotesk",sans-serif;font-weight:600}
 
-#flow{background:var(--co);color:#fff;padding:36px 32px;gap:22px}
-#flow h1{font-size:44px}
-.lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lanes>*{padding:18px 20px;min-height:124px;display:grid;align-content:start;gap:8px}
-.lanes .head{min-height:0;padding:0 0 2px;font-weight:600}
-.y{background:var(--you);color:var(--ink)}.c{background:#fff;color:var(--ink)}
-.act{font-size:34px}.lanes p{font-size:23px;line-height:1.25}
+#hub .in{display:grid;grid-template-columns:225px 1fr;gap:26px;align-items:stretch}
+#hub h1{font-size:22px;margin-bottom:13px}
+.bub{position:relative;background:var(--you);padding:14px 16px;font-size:15px;display:grid;align-content:center}
+.bub::after{content:"";position:absolute;right:-17px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:11px solid #fff;border-right:0}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.job{background:#fff;padding:14px;display:grid;gap:10px}
+.job h2{font-size:17px}.job.you{background:var(--you)}
+.bar{height:8px;background:#c9d3f5}.bar i{display:block;height:100%;background:var(--co)}
+.done .bar i{background:var(--ok)}.you .bar i{background:var(--ink)}
 
-.phones{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.phone{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:22px 18px;display:grid;gap:10px;align-content:start}
-.phone h2{font-size:26px}
-.slot{border:2px solid var(--line);padding:8px 12px;display:flex;justify-content:space-between}
-.slot.on{background:var(--co);border-color:var(--co);color:#fff;font-weight:600}
-.rule{font-size:22px;line-height:1.3;color:var(--soft)}
+@media(max-width:1000px){
+  section{padding:20px 16px}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}
+  .card:not(:last-child)::after{display:none}
+  .card svg{height:94px}
+  #hub .in,.jobs{grid-template-columns:1fr;gap:10px}
+  .bub::after{display:none}
+  .job{grid-template-columns:1fr 1fr;align-items:center}.job p{grid-column:1/-1;grid-row:2}
+}
 </style></head><body>
 
 <section id="flow">
   <h1>You act four times</h1>
-  <div class="lanes">
-    <div class="head">You</div><div class="head">Claude</div>
-    <div class="y"><div class="act">1. Say it</div><p>Your idea, in your own words</p></div>
-    <div class="c"><div class="act">Maps it</div><p>A page you can click through</p></div>
-    <div class="y"><div class="act">2. Sign it</div><p>Change anything, then say yes</p></div>
-    <div class="c"><div class="act">Builds it</div><p>Tests it and fixes what breaks</p></div>
-    <div class="y"><div class="act">3. Try it</div><p>Five minutes with the real thing</p></div>
-    <div class="c"><div class="act">Fixes it</div><p>Whatever you said was off</p></div>
-    <div class="y"><div class="act">4. Release it</div><p>Only when you say so</p></div>
-    <div class="c"><div class="act">Puts it live</div><p>Then checks that it works</p></div>
-  </div>
-</section>
-
-<section id="say">
-  <div class="bub">I’m a house painter. I need a website that shows my work and lets people ask for a quote.</div>
-  <div class="win"><h2>What should people see first?</h2>
-    <div class="pick on">Photos of my work (recommended)</div>
-    <div class="pick">Reviews</div>
-    <div class="pick">Who I am</div>
-  </div>
-</section>
-
-<section id="sign">
-  <div class="phones">
-    <div class="phone"><h2>Ask for a quote</h2>
-      <div class="slot"><span>Name</span><span>Sam</span></div>
-      <div class="slot"><span>Rooms</span><span>2</span></div>
-      <div class="slot on"><span>Send</span></div>
-      <p class="rule">Rule: every request goes to your email.</p></div>
-    <div class="phone"><h2>Nearly there</h2>
-      <p class="rule">Add a phone number so I can call you back.</p>
-      <div class="slot on"><span>Add my number</span></div>
-      <p class="rule">Rule: no number, no request sent.</p></div>
-  </div>
-  <div class="win"><h2>For you to decide</h2>
-    <div class="row"><b>Show prices?</b><span>No, quotes only (my pick)</span></div>
-    <div class="row"><b>Area you cover?</b><span>20 miles (my pick)</span></div>
-  </div>
-  <div class="bub">Make it 30 miles. Signed.</div>
-</section>
-
-<section id="try">
-  <div class="win"><h2>Ready to try: your website</h2>
-    <div class="row"><b>Try this</b><span>Ask for a quote, on your phone</span></div>
-    <div class="row"><b>My checks</b><span class="ok">8 of 8 pass</span></div>
-    <div class="row"><b>I chose</b><span>Newest jobs show first</span></div>
-  </div>
-  <div class="bub">Works! Make the photos bigger.</div>
-</section>
-
-<section id="release">
-  <div class="bub">Release it.</div>
-  <div class="win"><h2>Your website is live</h2>
-    <div class="row"><b>Every page loads</b><span class="ok">checked</span></div>
-    <div class="row"><b>Test request</b><span class="ok">reached your email</span></div>
-    <div class="row"><b>Map</b><span>updated to match</span></div>
+  <div class="steps">
+    <div class="card you"><span class="who">You</span><h2>Say it</h2>
+      <svg viewBox="0 0 120 112"><path d="M10 14h100v64H42l-14 16V78H10z" fill="#0b0f1c"/><text x="19" y="33" style="fill:#fff">I’m a painter.</text><text x="19" y="49" style="fill:#fff">I need a site for</text><text x="19" y="65" style="fill:#fff">my business.</text></svg>
+      <p>Your idea, in your own words</p></div>
+    <div class="card"><span class="who">Claude</span><h2>Map it</h2>
+      <svg viewBox="0 0 120 112"><path d="M60 40v18M60 58H26v10M60 58h34v10M60 58v10" fill="none" stroke="#1240e0" stroke-width="2"/>
+        <g fill="#fff" stroke="#0b0f1c" stroke-width="1.8"><rect x="42" y="8" width="36" height="34"/><rect x="10" y="68" width="30" height="34"/><rect x="45" y="68" width="30" height="34"/><rect x="80" y="68" width="30" height="34"/></g>
+        <path d="M47 14h26v11H47z" fill="#1240e0"/><path d="M47 30h26M47 35h17" stroke="#8c9ac8" stroke-width="2.5"/>
+        <path d="M15 74h9v9h-9zM27 74h9v9h-9zM15 87h9v9h-9zM27 87h9v9h-9z" fill="#8fa8ff"/>
+        <path d="M50 76h20M50 82h20" stroke="#8c9ac8" stroke-width="2.5"/><path d="M50 89h20v7H50z" fill="#1240e0"/>
+        <path d="M85 76h20M85 82h20M85 88h20M85 94h12" stroke="#8c9ac8" stroke-width="2.5"/></svg>
+      <p>A plan you can click through</p></div>
+    <div class="card you"><span class="who">You</span><h2>Sign it</h2>
+      <svg viewBox="0 0 120 112"><path d="M12 14h96M12 26h96M12 38h62" stroke="#c9d3f5" stroke-width="5"/><path d="M12 88h96" stroke="#0b0f1c" stroke-width="1.5"/>
+        <path d="M20 80c10-24 20-30 20-20s-14 24-8 24 12-18 16-18-2 14 3 14 7-13 11-13-1 13 4 13 8-14 12-14 0 12 5 12 8-4 14-8" fill="none" stroke="#1240e0" stroke-width="3" stroke-linecap="round"/><text x="12" y="103">Signed</text></svg>
+      <p>Change anything, then say yes</p></div>
+    <div class="card"><span class="who">Claude</span><h2>Build it</h2>
+      <svg viewBox="0 0 120 112"><g fill="#fff"><rect x="9" y="10" width="102" height="27"/><rect x="9" y="42.500" width="102" height="27"/><rect x="9" y="75" width="102" height="27"/></g>
+        <g fill="none" stroke="#0a7a4b" stroke-width="3"><path d="M17 23l5 6 9-11M17 55.500l5 6 9-11M17 88l5 6 9-11"/></g>
+        <text x="39" y="27.500">Photos load</text><text x="39" y="60">Quote sends</text><text x="39" y="92.500">Fits a phone</text></svg>
+      <p>Tests it and fixes what breaks</p></div>
+    <div class="card you"><span class="who">You</span><h2>Try it</h2>
+      <svg viewBox="0 0 120 112"><rect x="23" y="5" width="74" height="103" rx="9" fill="#fff" stroke="#0b0f1c" stroke-width="3"/>
+        <path d="M29 13h62v28H29z" fill="#1240e0"/><text class="h" x="34" y="31" style="fill:#fff;font-size:10px">Sam paints</text>
+        <path d="M29 45h29v21H29z" fill="#e8694a"/><path d="M62 45h29v21H62z" fill="#5bb89a"/>
+        <path d="M29 71h62v16H29z" fill="#ffd23f"/><text x="34" y="82.500" style="font-size:9px;font-weight:600">Get a quote</text>
+        <path d="M82 83v18l4.500-4 3.500 7.500 4-2-3.500-7 6-.500z" fill="#0b0f1c" stroke="#fff" stroke-width="1.500"/></svg>
+      <p>Say “works”, or what’s off</p></div>
+    <div class="card you"><span class="who">You</span><h2>Release it</h2>
+      <svg viewBox="0 0 120 112"><rect x="8" y="12" width="104" height="88" fill="#fff" stroke="#0b0f1c" stroke-width="2.500"/><path d="M8 28h104" stroke="#0b0f1c" stroke-width="2"/>
+        <circle cx="18" cy="20.500" r="3.500" fill="#0a7a4b"/><text x="26" y="24" style="font-size:10px;font-weight:600">Live</text>
+        <path d="M14 34h92v28H14z" fill="#1240e0"/><text class="h" x="21" y="52" style="fill:#fff;font-size:13px">Sam paints</text>
+        <path d="M14 67h28v26H14z" fill="#e8694a"/><path d="M46 67h28v26H46z" fill="#5bb89a"/><path d="M78 67h28v26H78z" fill="#8fa8ff"/></svg>
+      <p>Goes live only when you say</p></div>
   </div>
 </section>
 
 <section id="hub">
-  <div class="bub">The text is tiny. Add a reviews page. And let people send photos of their rooms.</div>
-  <div class="win"><h2>Got 3. Here’s the board</h2>
-    <div class="row"><b>Bigger text</b><span class="ok">done, checks passed</span></div>
-    <div class="row"><b>Reviews page</b><span>building</span></div>
-    <div class="row"><b>Room photos</b><span>ready for you to try</span></div>
+  <h1>Several changes at once</h1>
+  <div class="in">
+    <div class="bub">The text is tiny. Add a reviews page. And let people send photos of their rooms.</div>
+    <div class="jobs">
+      <div class="job done"><h2>Bigger text</h2><div class="bar"><i style="width:100%"></i></div><p>Done, checks passed</p></div>
+      <div class="job"><h2>Reviews page</h2><div class="bar"><i style="width:55%"></i></div><p>Claude is building it</p></div>
+      <div class="job you"><h2>Room photos</h2><div class="bar"><i style="width:85%"></i></div><p>Ready for you to try</p></div>
+    </div>
   </div>
 </section>
 </body></html>
