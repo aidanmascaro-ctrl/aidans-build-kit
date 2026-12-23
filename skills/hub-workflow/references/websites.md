@@ -76,7 +76,7 @@ your laptop and phone. Does the <page> look and work the way you want?" Offer *W
 
 ## Deploy (hub only, on the owner's go)
 
-1. Deploy from `main` after every approved branch is merged, never from a task branch.
+1. Deploy from `main` after everything the owner wants in this release is merged, never from a task branch.
 2. Some setups replace the whole site with each deploy, for example a static folder uploaded
    with the CLI. Then the deploy folder must hold *everything* that should stay live,
    including downloads and files not kept in git. Build it in a temp folder from

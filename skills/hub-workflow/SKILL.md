@@ -27,8 +27,9 @@ code.
 Work out which one you are. A hub runs in the project folder on `main`. A task session runs in a
 worktree on a `task/<name>` branch (or one the app named), and was started with a brief.
 
-**`main` here means the branch CLAUDE.md names for merging into,** else `main`. Never switch branches
-in a folder with unsaved edits.
+**`main` here means the branch CLAUDE.md names for merging into,** else `main`. For a piece of a mapped
+feature, start from, compare with and rebase onto `feature/<name>` wherever this says `main`. Never switch
+branches in a folder with unsaved edits.
 
 **Keep the hub quick.** It only writes files, runs git and sends messages, so each of its turns
 takes seconds. Anything slow belongs to a task. A message the owner sends while the hub is busy is
@@ -141,8 +142,10 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
 4. **Finish, one session:** runs every journey, then the `app-tester` subagent (websites and web
    apps), fixes what it finds, and turns each bug into a permanent journey. Then it asks the owner to
    try the **whole feature once**.
-5. On their "works", merge it into `main`, delete `feature/<name>` with `git branch -d`, and update
-   the map to match what was built.
+5. On their "works", merge it into `main`, and update the map to match what was built. If `main` has
+   moved, bring it in with `git -C <worktree> merge main` instead of a rebase and re-run the checks: a
+   rebase would rewrite the pieces already on the branch. Afterwards, delete `feature/<name>` with
+   `git branch -d`.
 
 A small feature that one session can build needs no pieces: that session does steps 2 to 4 itself.
 
@@ -166,7 +169,7 @@ Use the strongest model on the owner's plan for what needs judgement, and cheape
      (or its feature branch, or the branch it's stacked on), titled `<name>`, on the model for its role, with the prompt:
      "You are task session `<name>` for <Project>. Read `<full path to the brief>` and follow it." Ask for the branch `task/<name>` if the tool
      lets you name it.
-   - **In a terminal** (no `start_session`): make the worktree yourself,
+   - **In a terminal** (no `start_session`): make the worktree yourself, from the same starting branch,
      ```bash
      git worktree add .claude/worktrees/<name> -b task/<name> main
      ```
@@ -222,7 +225,8 @@ When a task reports `Ready to merge: <branch>`, do all of this in one turn:
    instead: `git fetch . <branch>:feature/<name>`, which also only fast-forwards.
 5. **Clean up:** tell the task `merged` (it stops its preview and finishes). Then
    `git worktree remove <worktree>` (plain, never `--force`: it refuses if anything is uncommitted)
-   and `git branch -d <branch>`. In the desktop app, archive the task's session too, so nothing
+   and `git branch -d <branch>`. For a piece of a mapped feature, run
+   `git branch -u feature/<name> <branch>` first, or git says it isn't merged. In the desktop app, archive the task's session too, so nothing
    finished is left open. Never archive one the owner pinned or has on screen.
 6. **Tell the others** that `main` moved and what changed. Update the board; start the next queued
    task.

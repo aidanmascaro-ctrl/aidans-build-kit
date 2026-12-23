@@ -31,7 +31,8 @@ words.
   slot; replace another task's preview only when the owner says so.>
 
 The hub merges one branch at a time, after its checks pass (low-risk) or after checking
-the owner's "works" (hands-on):
+the owner's "works" (hands-on). Pieces of a mapped feature go into `feature/<name>` instead, as the
+skill describes:
 
 ```bash
 git -C <worktree> rebase main

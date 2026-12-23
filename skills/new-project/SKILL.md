@@ -306,8 +306,8 @@ Turn SPEC.md's first milestone into a list of changes. There are two ways to bui
 - **One at a time, here** (the default, and best for a first milestone). For each change: build
   it, run the self-check and look at the screenshots, and get it reviewed. Low-risk changes (copy, styling,
   layout) are then committed, and you show them the result. Hands-on ones (data, money, sign-in,
-  anything sent or deleted) wait for **one** question: how to try it, and does it work? CLAUDE.md's "How we work" says the same,
-  so later sessions follow it too.
+  anything sent or deleted) wait for **one** question: how to try it, and does it work? CLAUDE.md's
+  "How we work" says the same, so later sessions follow it too.
 - **Several at once.** When there are three or more independent changes and they want speed, load
   the `hub-workflow` skill (or read `~/.claude/skills/hub-workflow/SKILL.md` if it isn't loaded
   in this session yet). This session becomes the hub: it keeps a board of everything they ask
