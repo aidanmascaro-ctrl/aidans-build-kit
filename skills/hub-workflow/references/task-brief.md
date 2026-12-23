@@ -2,16 +2,16 @@
 
 The hub writes one of these to `<project>/.claude/hub/briefs/<name>.md`, then opens the task
 (SKILL.md, "Opening a task session"). A fresh session knows only this file and the project's
-CLAUDE.md, so keep it tight and complete. Replace every `<…>`.
+AGENTS.md, so keep it tight and complete. Replace every `<…>`.
 
 ```markdown
 # Task: <name>
 
 You are a <Project> task session. Your role is **<agent name>** (`.claude/agents/<agent-file>`),
-<already in your instructions | read that file first>. <Or: no special role.> Read CLAUDE.md first.
+<already in your instructions | read that file first>. <Or: no special role.> Read AGENTS.md first.
 Work only in your own worktree, on your own branch (`task/<name>` or the one the app gave you).
 Your hub can change while you work: read its id from
-`<full path to project>/.claude/hub/current-hub` each time, and message it with SendMessage if you can; otherwise write
+`<full path to project>/.claude/hub/current-hub` each time, and message it if your tool lets sessions message each other; otherwise write
 `<full path to project>/.claude/hub/reports/<name>.md` and tell the owner "Tell the hub: <name> is
 ready". Risk label: **<low-risk | hands-on>** (<one-line reason>).
 
@@ -36,14 +36,14 @@ taken>. The map is the source of truth: if it has to change, stop and tell the h
 
 ## Self-check (before asking the owner anything)
 <What to exercise, which states (desktop and phone, light and dark, empty and full, errors) and
-which throwaway data to use. The self-check command from CLAUDE.md, with the case to add for each
+which throwaway data to use. The self-check command from AGENTS.md, with the case to add for each
 journey. What must never be touched.>
 
 ## Show it (hands-on only)
 - Preview on your own port: `<preview command using port N>`, bound to 127.0.0.1. Never use
   another task's port.
-- Send a captioned screenshot and the preview link (SendUserFile if you have it, otherwise the
-  full paths). Links go in plain message text, not inside a question card.
+- Send a captioned screenshot and the preview link (or the full paths, if
+  your tool can't send files). Links go in plain message text, not inside a question card.
 
 ## Review
 Run these as subagents and fix what they find: <a security reviewer, always (the kit's security
@@ -79,10 +79,10 @@ If the work turns out riskier than the label, raise it to hands-on and say why. 
   "I chose" and anything still open.
 
 ## Handoff
-If the context guard tells you to hand off: commit everything on your branch, write
+If the context guard tells you to hand off, or your chat is getting long: commit everything on your branch, write
 `<full path to project>/.claude/hub/handoffs/<name>-<n>.md` (first line: "Continue task `<name>`: read
 `<this brief's path>`, then this"), stop your servers, and tell the hub "handing over". The hub starts
-your replacement; in a terminal, follow the guard's `/clear` steps.
+your replacement; in a terminal, the owner starts a fresh chat and pastes "Continue from <that file>".
 ```
 
 ## Messages the hub sends later

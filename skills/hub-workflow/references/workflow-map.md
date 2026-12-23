@@ -21,11 +21,11 @@ without screens (a script, a report) needs no map: SPEC.md is what the owner sig
 journeys written as "given this, you get that".
 
 **Where it lives.** One self-contained file, `docs/workflow-map/index.html`, committed. Follow
-DESIGN.md if there is one. Say on the page what is example content. Show it as a private Artifact if this
+DESIGN.md if there is one. Say on the page what is example content. Show it as a private page (an Artifact, in Claude Code) if this
 session can make one, always at the same link; otherwise open the file in their browser.
 
 **Signing.** The owner clicks through, answers the open decisions together and says "signed".
-Record the link or path, the date and their words in CLAUDE.md and on the board. No building before
+Record the link or path, the date and their words in AGENTS.md and on the board. No building before
 that.
 
 **Afterwards.** A changed rule: map first, then the test, then the code. A new feature: add its

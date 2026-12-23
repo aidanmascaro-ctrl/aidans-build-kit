@@ -38,7 +38,7 @@ the account). A database only if it needs one: Supabase is the usual pick.
 One committed Playwright command (`npx playwright test`, or `scripts/site-check.mjs`), with each journey
 on the map as one named test. It also loads every changed page at 1440 px and 390 px,
 light and dark, takes screenshots, and checks console errors, failed requests, phone overflow,
-images, links and meta tags. It prints only failures and a pass count. Full recipe: `~/.claude/skills/hub-workflow/references/websites.md`.
+images, links and meta tags. It prints only failures and a pass count. Full recipe: `hub-workflow/references/websites.md` in the skills folder.
 
 ## Preview
 

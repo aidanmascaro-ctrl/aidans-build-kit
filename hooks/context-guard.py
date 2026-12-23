@@ -173,7 +173,7 @@ def on_session_start(p: dict):
         return None
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": (
         "Context guard: this session was just compacted, so the summary above may be wrong or "
-        "missing detail. Before doing anything else, re-read CLAUDE.md, your brief if you have one, "
+        "missing detail. Before doing anything else, re-read AGENTS.md or CLAUDE.md, your brief if you have one, "
         ".claude/hub/board.md and the newest handoff if they exist, and check the real state with "
         "git (status, log, worktree list). Trust those files over the summary.")}}
 

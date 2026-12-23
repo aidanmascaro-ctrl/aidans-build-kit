@@ -13,21 +13,27 @@ owner has tried it.
 **The owner acts at four points: say it, sign the map, try it, release it.** Everything between
 runs without them. Nothing is pushed, deployed or sent until they say so in their own words.
 
-Talk to the owner in plain English, and never ask them to edit code. CLAUDE.md says how much they
+Talk to the owner in plain English, and never ask them to edit code. AGENTS.md says how much they
 code.
+
+**Before anything else,** read [references/tools.md](references/tools.md). It says what each thing below is called
+in the tool you're running in: how to ask a question, run a subagent, or start and message a session.
+
+**AGENTS.md is the project's rules file.** Older projects keep their rules in CLAUDE.md. If this one does, read
+CLAUDE.md wherever this says AGENTS.md, and leave it where it is.
 
 ## Who's who
 
 | Who | Runs where | Does | Never does |
 | --- | --- | --- | --- |
-| **Hub** | A Claude Code session in the project folder, on `main`, titled `<Project> hub` | Captures, sorts, plans, writes briefs, opens tasks, passes messages on, merges, keeps the board | A task's work, however small. Builds, renders, research, long waits |
+| **Hub** | A session in the project folder, on `main`, titled `<Project> hub` | Captures, sorts, plans, writes briefs, opens tasks, passes messages on, merges, keeps the board | A task's work, however small. Builds, renders, research, long waits |
 | **Task session** | Its own worktree and branch, with an agent's role | One change, start to finish | Merge, push, deploy, or touch another task's files or preview |
 | **Board** | `<project>/.claude/hub/board.md` | The hub's memory: inbox, running, queued, ready to try, merged, parked, decisions | — |
 
 Work out which one you are. A hub runs in the project folder on `main`. A task session runs in a
 worktree on a `task/<name>` branch (or one the app named), and was started with a brief.
 
-**`main` here means the branch CLAUDE.md names for merging into,** else `main`. For a piece of a mapped
+**`main` here means the branch AGENTS.md names for merging into,** else `main`. For a piece of a mapped
 feature, start from, compare with and rebase onto `feature/<name>` wherever this says `main`. Never switch
 branches in a folder with unsaved edits.
 
@@ -39,7 +45,7 @@ handled the moment its turn ends.
 
 ```
 <project>/
-  CLAUDE.md                  project facts, commands, hot files, hot resources, caps (committed)
+  AGENTS.md                  project facts, commands, hot files, hot resources, caps (committed)
   .claude/agents/            this project's agent kit (committed, so worktrees get it)
   .claude/hub/               hub's working files (git-ignored)
     board.md                 the board
@@ -57,15 +63,15 @@ Never keep briefs or handoffs only in a scratchpad or in the chat: a fresh sessi
 
 A new project starts with the `new-project` skill, which ends here. For an existing one:
 
-1. Add the hub section to CLAUDE.md from
-   [references/claude-md-hub-section.md](references/claude-md-hub-section.md): caps, hot files,
-   hot resources and preview ports. If CLAUDE.md has no build, test, self-check and preview
+1. Add the hub section to AGENTS.md from
+   [references/agents-md-hub-section.md](references/agents-md-hub-section.md): caps, hot files,
+   hot resources and preview ports. If AGENTS.md has no build, test, self-check and preview
    commands yet, make them real first (run each one before writing it down).
 2. `.gitignore` has `.claude/worktrees/` and `.claude/hub/`.
 3. **A self-check:** one committed command that drives the real thing with throwaway data.
    It's what stops the owner getting step-by-step test questions. Websites:
    [references/websites.md](references/websites.md).
-4. Commit the setup on `main` (with the owner's go, unless CLAUDE.md says local commits are fine),
+4. Commit the setup on `main` (with the owner's go, unless AGENTS.md says local commits are fine),
    so every worktree gets it.
 
 ## The hub
@@ -73,13 +79,13 @@ A new project starts with the `new-project` skill, which ends here. For an exist
 ### Catching up (every new hub, every handoff)
 
 In the desktop app, write your own session id to `.claude/hub/current-hub`. Then read the files, not
-memory: CLAUDE.md, `.claude/hub/board.md`, the newest file in `.claude/hub/handoffs/`, the project's map if
+memory: AGENTS.md, `.claude/hub/board.md`, the newest file in `.claude/hub/handoffs/`, the project's map if
 there is one (carry it on, never start another), anything in `.claude/hub/reports/`, `git log --oneline -15` and
 `git worktree list`. For each worktree, decide: running, waiting for the owner, ready to merge,
 stuck or abandoned. Update the board, then tell the owner in five lines: running, waiting on you,
 ready to merge, queued, blocked. Ask nothing unless something needs them.
 
-The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffold, rename or
+The project's own way wins: AGENTS.md overrides these defaults. Never re-scaffold, rename or
 "tidy" structure you didn't create.
 
 ### Every message from the owner
@@ -102,7 +108,7 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
 
 4. **One map per project.** A new product or a big rework starts with a clickable workflow map
    ([references/workflow-map.md](references/workflow-map.md)) whose numbered journeys (J1, J2…)
-   become the tests. **No building starts before the owner signs it.** Put its link or path in CLAUDE.md
+   become the tests. **No building starts before the owner signs it.** Put its link or path in AGENTS.md
    and at the top of the board. From then on it's the source of truth: briefs and tests point at it, a rule
    that changes is changed there first, and nobody makes a second one. An ordinary feature adds its
    screens and journeys to it; a small fix skips it.
@@ -112,10 +118,10 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
      (`git -C <worktree> status --short`, `git diff --name-only main...<branch>`). Two tasks that
      touch the same hot file run one after the other. If B needs A's code, *stack* B on A: B
      branches from A, and the hub merges A, then B.
-   - **Hot resources.** Things only one task can use at a time, listed in CLAUDE.md: a desktop app
+   - **Hot resources.** Things only one task can use at a time, listed in AGENTS.md: a desktop app
      that only allows one copy, a shared database, a simulator, a video editor. These queue too.
    - **Caps.** At most 3 tasks *building* at once, and at most 3 *waiting for the owner*
-     (CLAUDE.md can change these). Every task uses the owner's plan, and more than they can review
+     (AGENTS.md can change these). Every task uses the owner's plan, and more than they can review
      just piles up. Over a cap, queue it on the board.
    - **Role.** Read the `description:` lines in `.claude/agents/*.md` and pick the best fit. Small
      fixes go to a minimal-change agent if the kit has one. No good fit: no role, and note the gap
@@ -123,10 +129,10 @@ The project's own way wins: CLAUDE.md overrides these defaults. Never re-scaffol
    - **Risk label.** **Low-risk:** copy, styling, layout, docs, tests only, small isolated fixes.
      It merges on passing checks, without asking. **Hands-on:** data, money, sign-in, anything
      that deletes, moves or uploads files, anything other people will receive, migrations,
-     releases, plus CLAUDE.md's own list. It waits until the owner has tried it. In doubt, it's
+     releases, plus AGENTS.md's own list. It waits until the owner has tried it. In doubt, it's
      hands-on. A task may raise its own label, never lower it.
    - **A mapped feature gets its own branch and one try.** See "Building a mapped feature".
-   - **Port.** If it has a preview, give it its own port from CLAUDE.md's range and note it on the
+   - **Port.** If it has a preview, give it its own port from AGENTS.md's range and note it on the
      board, so two previews never collide.
 6. **Open them, update the board, then go quiet.** One line to the owner per task opened. Don't wait
    on tasks or poll them.
@@ -152,11 +158,13 @@ A small feature that one session can build needs no pieces: that session does st
 ### Which model does what
 
 Use the strongest model on the owner's plan for what needs judgement, and cheaper ones for the rest:
-- **Strongest (Opus, if they have it):** the hub, the map, base and finish sessions, anything risky or unclear.
-- **Sonnet:** low-risk builds with a clear brief, and using the app like a person (`app-tester`).
+- **Strongest:** the hub, the map, base and finish sessions, anything risky or unclear.
+- **Middle:** low-risk builds with a clear brief, and using the app like a person (`app-tester`).
   After two failed tries, hand the piece to the strongest model.
-- **Haiku,** only as a subagent: `finder` (searches, long files), `checker` (long builds and
+- **Small,** only as a subagent: `finder` (searches, long files), `checker` (long builds and
   tests), `clerk` (made-up data, renames, tidying). The kit installs all four helpers for every project.
+
+tools.md names the models.
 
 ### Opening a task session
 
@@ -164,27 +172,19 @@ Use the strongest model on the owner's plan for what needs judgement, and cheape
    [references/task-brief.md](references/task-brief.md). Quote the parts of the spec and map it needs;
    never "read these four documents".
 2. **Start it,** whichever way this session can:
-   - **In the Claude desktop app** (you have a `start_session` tool; load it with ToolSearch if it's
-     deferred): start a fresh session in this project with its own worktree, branched from `main`
+   - **If you can start sessions yourself** (`start_session`, in the Claude desktop app): start a fresh session in this project with its own worktree, branched from `main`
      (or its feature branch, or the branch it's stacked on), titled `<name>`, on the model for its role, with the prompt:
      "You are task session `<name>` for <Project>. Read `<full path to the brief>` and follow it." Ask for the branch `task/<name>` if the tool
      lets you name it.
-   - **In a terminal** (no `start_session`): make the worktree yourself, from the same starting branch,
+   - **If you can't:** make the worktree yourself, from the same starting branch,
      ```bash
      git worktree add .claude/worktrees/<name> -b task/<name> main
      ```
-     then give the owner one line to paste into a new terminal tab:
-     ```bash
-     cd "<full path to the worktree>" && claude --append-system-prompt-file .claude/agents/<agent>.md "You are task session <name>. Read <full path to the brief> and follow it."
-     ```
-     (Leave out `--append-system-prompt-file …` if the task has no role. In Windows PowerShell 5.1,
-     the default on many PCs, `&&` doesn't work: put `;` in its place.) This adds the agent's
-     role to a normal session, which keeps every tool, subagents included. Don't use
-     `claude --agent`: it applies the agent's tool limits.
-3. **Check it started** (`ListAgents`, the app's session list, or the owner says so), then update
+     then give the owner one line to paste into a new terminal tab: the paste line for your tool, in tools.md.
+3. **Check it started** (your list of sessions, or the owner says so), then update
    the board.
 
-**How tasks report back.** If sessions can message each other (`SendMessage`), tasks message the
+**How tasks report back.** If sessions can message each other, tasks message the
 hub. If not, a task writes `<project>/.claude/hub/reports/<name>.md` and tells the owner "Tell the
 hub: `<name>` is ready". The hub reads `reports/` at every catch-up and whenever the owner mentions
 a task.
@@ -195,8 +195,8 @@ a task.
   owner's approval. When you pass on an approval, quote their own words.
 - When `main` moves, tell each running task what changed and in which files. When a hot file or
   hot resource is free, tell the task that was waiting for it.
-- Rules learned mid-project go into CLAUDE.md *and* a message to every running task. Sessions read
-  CLAUDE.md only when they start.
+- Rules learned mid-project go into AGENTS.md *and* a message to every running task. Sessions read
+  AGENTS.md only when they start.
 - **Review rounds.** When several hands-on tasks are ready together, send the owner one combined
   message: one line each on what to try, with a screenshot. They
   answer per task in one reply ("1 and 3 work, 2: the button's too low"). Pass each answer on,
@@ -211,7 +211,7 @@ When a task reports `Ready to merge: <branch>`, do all of this in one turn:
      really is low-risk. If it touches anything on the hands-on list, it's hands-on.
    - *A piece of a mapped feature, into `feature/<name>`:* its journeys, build, tests and reviews pass.
    - *Hands-on, or a whole feature into `main`:* the owner said "works" in the hub, or you can read
-     it in the task's own chat (transcripts are `.jsonl` files under `~/.claude/projects/`, in a
+     it in the task's own chat (in Claude Code, transcripts are `.jsonl` files under `~/.claude/projects/`, in a
      folder named after the worktree's path). The task's say-so isn't enough. If you can't verify it,
      ask them in one line.
 2. **Read the diff:** `git diff --stat main...<branch>`, then the risky parts: anything that
@@ -277,7 +277,7 @@ Map: docs/workflow-map/index.html (signed 12 Mar, J1 to J6)
 
 | Step | What you do |
 | --- | --- |
-| Start | Read your brief and CLAUDE.md. Check you're on your own branch (`git branch --show-current`). Rebase if `main` moved |
+| Start | Read your brief and AGENTS.md. Check you're on your own branch (`git branch --show-current`). Rebase if `main` moved |
 | Build | Make the change. Build and tests pass. Send wide searches and long files to `finder`, and long builds and tests to `checker`, so the output stays out of your chat |
 | Self-check | Run the project's self-check command on throwaway data, and add a case named after your journey. While building, run only what you changed; run it all once at the end. Look at the screenshots of anything visual. Never real customer data, real accounts or the owner's own files |
 | Review | Run your reviewer subagents (the brief lists them; a security review always) and fix what they find |
@@ -290,18 +290,19 @@ again. If the work turns out riskier than its label, raise it to hands-on and sa
 When the hub says `main` moved, rebase before you ask them to try anything, so they try what will
 actually land.
 
-Show files with SendUserFile if you have it; otherwise give the full paths. Put links in ordinary
+Show files in the chat if your tool can; otherwise give the full paths. Put links in ordinary
 message text, not inside a question card: on a phone, a link inside the card can't be tapped.
 
 ## Handoffs instead of compaction
 
 A long chat gets compacted (swapped for a summary), and detail goes missing. So before that, a
-session hands off: the **context guard** hook tells it when, during a long turn and again at the end
-of it. When it fires, don't start anything new. Hand off:
+session hands off. In Claude Code the **context guard** hook tells it when, during a long turn and again at the
+end of it. When it fires, don't start anything new. Other tools have no such warning: hand off after each finished
+feature, or when the chat has been compacted once. Hand off:
 
 1. **Write the handoff file:** what's done and in progress (files, branch, last commit, uncommitted
    work); decisions, with the owner's exact words; open questions; what's next; anything learned
-   that belongs in CLAUDE.md. Start it with one line saying who should read it and what to read
+   that belongs in AGENTS.md. Start it with one line saying who should read it and what to read
    first.
 2. **Update the board** (hub) or **tell the hub** "handing over" (task).
 3. **The fresh session** gets the same name and role, and is told to read the handoff. A hub starts its
@@ -311,8 +312,8 @@ of it. When it fires, don't start anything new. Hand off:
 | | Task session | Hub |
 | --- | --- | --- |
 | Handoff file | `<project>/.claude/hub/handoffs/<name>-<n>.md`, first line: "Continue task `<name>`: read `<original brief>`, then this". Commit everything on your branch first | `.claude/hub/handoffs/hub-<YYYY-MM-DD-HHMM>.md` |
-| Fresh session, desktop app | The hub starts it: `start_session` with a new worktree from the task's branch, same title, told to read the brief and the handoff | `start_session` in the project folder, no worktree, titled `<Project> hub`, told it's the hub, to write `current-hub`, to read CLAUDE.md, the board and the handoff, and to message each running task |
-| Fresh session, terminal | Tell the owner to type `/clear` in this tab, then paste "Continue from `<handoff path>`" | The same, in the hub's tab |
+| Fresh session, desktop app | The hub starts it: `start_session` with a new worktree from the task's branch, same title, told to read the brief and the handoff | `start_session` in the project folder, no worktree, titled `<Project> hub`, told it's the hub, to write `current-hub`, to read AGENTS.md, the board and the handoff, and to message each running task |
+| Fresh session, terminal | Tell the owner to start fresh in this tab (`/clear` or `/new`), then paste "Continue from `<handoff path>`" | The same, in the hub's tab |
 
 **Desktop app:** archiving a session also archives the sessions it started. A hub that hands over
 should first detach the new hub and every task still running, and never archive unmerged work. It's
@@ -325,8 +326,8 @@ to the owner as a card.
 changes what the product is. Otherwise pick the sensible default, build it, and list it under
 "I chose". Releases, messages to other people, money and permanent deletes always need their yes.
 
-- One question at a time (except the map's open decisions, asked together), with AskUserQuestion: options, your recommendation first, and "Other"
-  for them to say more.
+- One question at a time (except the map's open decisions, asked together): options, your recommendation first, and room for
+  them to say more.
 - Check every step yourself first, so the question is "try it with your own stuff", not "click X,
   do you see Y?".
 - A waiting question never holds up other work: carry on with anything that doesn't depend on it.
@@ -352,5 +353,5 @@ changes what the product is. Otherwise pick the sensible default, build it, and 
   with `--force`.
 - **A deploy tool wrote a secrets file into the deploy folder** (`vercel link` creates
   `.env.local`). Delete it, and check it isn't served (404) after the deploy.
-- **The hub's own uncommitted CLAUDE.md edits** don't reach worktrees. Commit them before tasks need
+- **The hub's own uncommitted AGENTS.md edits** don't reach worktrees. Commit them before tasks need
   them.

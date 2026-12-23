@@ -1,7 +1,7 @@
 # Kit: video
 
 Edits, reels, motion graphics and animated explainers: either made from code (Remotion,
-HyperFrames) or edited in an editor that Claude can drive (DaVinci Resolve Studio).
+HyperFrames) or edited in an editor that your AI tool can drive (DaVinci Resolve Studio).
 
 ## Agents (from Agency Agents, copied into `.claude/agents/`)
 
@@ -21,7 +21,7 @@ HyperFrames) or edited in an editor that Claude can drive (DaVinci Resolve Studi
 
 `ffmpeg` (`brew install ffmpeg` on a Mac). For video from code, Node.js. To drive DaVinci
 Resolve, you need **Resolve Studio** (the paid version) with external scripting turned on in its
-preferences, and an MCP server that connects Claude to it. Recent versions of Resolve Studio
+preferences, and an MCP server that connects your AI tool to it. Recent versions of Resolve Studio
 include one; Blackmagic's documentation says how to turn it on.
 
 ## Self-check

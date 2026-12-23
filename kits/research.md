@@ -11,12 +11,12 @@ None needed by default. Optional, from Agency Agents (copied into `.claude/agent
 ## Plugins and skills (see EXTRAS.md)
 
 - **Optional:** `last30days` (what people said about a topic recently), `diagram-design` (clear
-  diagrams). Claude's built-in document skills (Word, PowerPoint, Excel, PDF) and deep research,
+  diagrams). Your tool's built-in document skills, if it has them (Claude has Word, PowerPoint, Excel and PDF) and deep research,
   where the app has them.
 
 ## Connectors
 
-Web search and fetch are built in. Google Drive, Notion or Claude's own docs for sharing the
+Web search and fetch are built in. Google Drive, Notion or your tool's own docs for sharing the
 result, if the owner uses them.
 
 ## Self-check

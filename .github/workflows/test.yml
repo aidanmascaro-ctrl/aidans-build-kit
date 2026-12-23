@@ -45,3 +45,14 @@ jobs:
           "$PY" install.py --uninstall
           test ! -e "$CLAUDE_CONFIG_DIR/hooks/build-kit"
           "$PY" -c "import json, os; s = json.load(open(os.path.join(os.environ['CLAUDE_CONFIG_DIR'], 'settings.json'))); assert 'hooks' not in s, s"
+
+      - name: The same for Codex
+        env:
+          CODEX_HOME: ${{ runner.temp }}/codex home
+        run: |
+          "$PY" install.py --for codex
+          "$PY" install.py --for codex --check
+          "$PY" install.py --for codex --uninstall
+          test ! -e "$CODEX_HOME/hooks/build-kit"
+          test ! -e "$CODEX_HOME/hooks.json"
+          test ! -e ~/.agents/skills/new-project

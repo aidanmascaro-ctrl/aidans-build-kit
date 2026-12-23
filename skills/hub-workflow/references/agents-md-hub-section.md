@@ -1,8 +1,8 @@
-# CLAUDE.md hub section
+# AGENTS.md hub section
 
-Add this below the rest of a project's CLAUDE.md when it starts using the hub, and replace every
-`<…>`. The rest of CLAUDE.md (commands, how we work, risk, hard rules) comes from the
-`new-project` skill's template: `~/.claude/skills/new-project/references/claude-md-template.md`.
+Add this below the rest of a project's AGENTS.md when it starts using the hub, and replace every
+`<…>`. The rest of AGENTS.md (commands, how we work, risk, hard rules) comes from the
+`new-project` skill's template: `new-project/references/agents-md-template.md` in the skills folder.
 
 ````markdown
 ## Several tasks at once: hub and task sessions

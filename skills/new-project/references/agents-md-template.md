@@ -1,10 +1,11 @@
-# CLAUDE.md template
+# AGENTS.md template
 
-The `new-project` skill writes a project's `CLAUDE.md` from this. Replace every `<…>` and delete
+The `new-project` skill writes a project's `AGENTS.md` from this. Next to it goes a `CLAUDE.md` with one line,
+`@AGENTS.md`, so Claude Code and other tools follow the same rules. Replace every `<…>` and delete
 lines that don't apply. Keep it short: every session reads it. Commands must be real: run each one
 before writing it down.
 
-Never put secrets, or full paths that include someone's user name, in CLAUDE.md: it's committed,
+Never put secrets, or full paths that include someone's user name, in AGENTS.md: it's committed,
 and may end up on GitHub. Those go in `.claude/hub/knowledge.md`, which isn't committed.
 
 ````markdown
@@ -45,7 +46,7 @@ and may end up on GitHub. Those go in `.claude/hub/knowledge.md`, which isn't co
   yes in their own words.
 - Secrets live in `.env` (never committed). Refer to them by name, never by value.
 - Delete by moving to the Trash or Bin where you can. Ask before anything that can't be undone.
-- When the context guard says the chat is long, write a handoff and continue in a fresh session.
+- When the chat gets long (Claude Code's context guard says so), write a handoff and continue in a fresh session.
 
 ## Risk
 
@@ -61,4 +62,4 @@ and may end up on GitHub. Those go in `.claude/hub/knowledge.md`, which isn't co
 ````
 
 When the project uses the hub, `hub-workflow` adds its own section below these: see
-`~/.claude/skills/hub-workflow/references/claude-md-hub-section.md`.
+`hub-workflow/references/agents-md-hub-section.md` in the skills folder.

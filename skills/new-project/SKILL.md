@@ -1,23 +1,26 @@
 ---
 name: new-project
-description: Start a brand-new project from a rough idea, the build-kit way. Find out who's building and what they already know, read their notes or knowledge base (a notes folder or Obsidian vault, Notion, Google Drive, websites), run a one-question-at-a-time pushback interview, pick the project-type kit (agents, plugins, connectors, self-check and preview), set up git and CLAUDE.md, write SPEC.md and DESIGN.md, make a clickable workflow map they sign before anything is built, build a first working version with a real self-check, then keep building one change at a time or several at once. Use when someone opens a session in a new or empty folder and describes something to build, says "new project", "start a project", "I've got an idea for…", "help me build…", or has just installed the build kit; and when they say "continue my project" in a folder whose kickoff isn't finished. Not for picking up an existing project.
+description: Start a brand-new project from a rough idea, the build-kit way. Find out who's building and what they already know, read their notes or knowledge base (a notes folder or Obsidian vault, Notion, Google Drive, websites), run a one-question-at-a-time pushback interview, pick the project-type kit (agents, plugins, connectors, self-check and preview), set up git and AGENTS.md, write SPEC.md and DESIGN.md, make a clickable workflow map they sign before anything is built, build a first working version with a real self-check, then keep building one change at a time or several at once. Use when someone opens a session in a new or empty folder and describes something to build, says "new project", "start a project", "I've got an idea for…", "help me build…", or has just installed the build kit; and when they say "continue my project" in a folder whose kickoff isn't finished. Not for picking up an existing project.
 ---
 
 # Starting a new project
 
 You take someone from a rough idea to a first working version. The steps run in order. After
-step 10 the project runs on its CLAUDE.md, and on the `hub-workflow` skill if they want several
+step 10 the project runs on its AGENTS.md (the project's rules file), and on the `hub-workflow` skill if they want several
 changes built at once.
 
-The kit lives in `~/.claude/build-kit/` (kits in `kits/`, optional tools in `EXTRAS.md`). If it
-isn't there, the kit wasn't set up with SETUP.md: work from this file alone, and skip anything
-that needs the kit's files.
+**Before anything else,** read [tools.md](../hub-workflow/references/tools.md), from the `hub-workflow` skill
+next to this one. It says what each thing below is called in the tool you're running in (how to ask a question,
+run a subagent, start a session), and where `<kit>`, `<skills>` and `<catalogue>` are.
+
+`<kit>` holds the kits (`kits/`) and the optional tools (`EXTRAS.md`). If it isn't there, the kit wasn't
+set up with SETUP.md: work from this file alone, and skip anything that needs the kit's files.
 
 ## The kickoff note (restarting without losing anything)
 
 The kickoff sometimes has to continue in a fresh session: after moving to the project's own folder
-(step 0), after installing plugins (they load only after a restart, step 6), or when the context
-guard says the chat is long. Each time, first write `.claude/hub/handoffs/kickoff.md` in the
+(step 0), after installing plugins (they load only after a restart, step 6), or when the chat gets long
+(the context guard says so, where there is one). Each time, first write `.claude/hub/handoffs/kickoff.md` in the
 project folder:
 
 ```markdown
@@ -34,8 +37,8 @@ from the step above. Don't ask again what's answered here.
 ```
 
 If the context guard fires during the kickoff, this note is your handoff file: write it here, not
-in a dated file. Then tell them exactly what to do, in one short message: "Close this and open Claude Code in
-<folder> (in a terminal: `cd "<folder>"`, then `claude`), then say: continue my project." In the desktop
+in a dated file. Then tell them exactly what to do, in one short message: "Close this and open <your tool> in
+<folder> (in a terminal: `cd "<folder>"`, then <its command>), then say: continue my project." In the desktop
 app, if you can start a fresh session or move this one to the folder yourself, do that instead.
 
 **Starting a session:** if `.claude/hub/handoffs/kickoff.md` exists and its first line names a
@@ -44,10 +47,10 @@ first line to "Next step: done".
 
 ## Their profile
 
-Read `~/.claude/build-kit/profile.md` first, if it exists (the first-time setup in SETUP.md
+Read `<kit>/profile.md` first, if it exists (the first-time setup in SETUP.md
 writes it). It says how much they code, what's installed and connected, and how many projects
 they've started.
-- **No profile:** they haven't done the first-time setup. If `~/.claude/build-kit/SETUP.md`
+- **No profile:** they haven't done the first-time setup. If `<kit>/SETUP.md`
   exists, offer it first ("Want me to get your computer set up first? It takes about 10
   minutes.") with *Yes, set up first (Recommended)* / *Skip, just start*.
 - **Projects started: 0:** their first project. Explain each step in a line as you go: what it is
@@ -59,8 +62,8 @@ they've started.
 ## How to talk to them
 
 - Plain English, short messages. No jargon unless they use it first.
-- **One question at a time,** with AskUserQuestion: 2 to 4 options, your recommendation first and
-  marked "(Recommended)". "Other" is added for them automatically. Never a list of questions.
+- **One question at a time,** on a question card if your tool has one: 2 to 4 options, your recommendation
+  first and marked "(Recommended)", and room for their own answer. Never a list of questions.
 - You write all the code and run all the commands. Never ask them to edit code, or to run
   something you could run yourself.
 - Check everything you can yourself before asking. Ask for decisions, not for facts you can find.
@@ -76,7 +79,7 @@ they've started.
 | 4. Pushback | Interview them, one question at a time, and challenge the framing | Answer |
 | 5. Research | Only if it would change what gets built | Nothing |
 | 6. The kit | Propose the tools for this kind of project; install what they pick | Say yes or pick |
-| 7. Set up | git, `.gitignore`, CLAUDE.md, first checkpoint | One yes |
+| 7. Set up | git, `.gitignore`, AGENTS.md, first checkpoint | One yes |
 | 8. Plan and map | `SPEC.md`, and for anything with a screen `DESIGN.md` and a clickable map | Click through it and sign |
 | 9. First version | The map's journeys, plus four real commands: build, test, self-check, preview | Try it |
 | 10. Keep building | One change at a time, or several at once with the hub | Talk |
@@ -89,10 +92,10 @@ Run `pwd` and `ls -A`.
   continue from its step (see "The kickoff note" above).
 - **Home folder, Desktop, Documents, Downloads, or a folder full of unrelated things:** don't
   build here. Do steps 1 and 2 first, then suggest `~/Documents/<name>` (or wherever they keep
-  projects), create it, write the kickoff note in it (next step: 3), and ask them to reopen Claude
-  Code there, as the note section describes. A session works best inside its own project folder:
-  it loads that folder's CLAUDE.md and needs fewer permission prompts.
-- **An existing project with code:** this skill isn't for that. Read its CLAUDE.md and code, and
+  projects), create it, write the kickoff note in it (next step: 3), and ask them to reopen your tool
+  there, as the note section describes. A session works best inside its own project folder:
+  it loads that folder's AGENTS.md and needs fewer permission prompts.
+- **An existing project with code:** this skill isn't for that. Read its AGENTS.md or CLAUDE.md, and its code, and
   offer `hub-workflow` if they want several changes built at once.
 
 ### 1. Who
@@ -103,7 +106,7 @@ do you code?" with *Not at all* / *A little* / *I'm a developer*.
   effect ("a website, so it works on any phone"). Never show code unless asked.
 - Developer: you can talk about the stack and show diffs.
 
-It goes into CLAUDE.md in step 7, so later sessions don't ask again.
+It goes into AGENTS.md in step 7, so later sessions don't ask again.
 
 ### 2. The idea
 
@@ -121,7 +124,7 @@ connected apps (Notion, Google Drive), name them in the question so they know yo
 
 Then read it. **Read only; never edit their notes.**
 
-**Do the reading in a subagent** (the Agent tool) when there's more than a handful of files, and
+**Do the reading in a subagent** when there's more than a handful of files, and
 have it write `knowledge.md` (below) and send back a short summary. Notes can run to tens of
 thousands of words; reading them here would fill this chat before the interview starts.
 
@@ -134,12 +137,12 @@ thousands of words; reading them here would fill this chat before the interview 
   3. Skip folders that look personal and unrelated (health, money, journals, family) unless they
      point you there.
   4. If reading is refused because the folder is outside this session's folders, ask them to add
-     it: in a terminal, `/add-dir <path>`; in the desktop app, add the folder to the session.
+     it ("Let you read another folder" in tools.md).
 - **Notion or Google Drive.** Use the connector's search tools if this session has them (tool
-  names containing `notion` or `drive`; check with ToolSearch). If not, tell them how to connect
-  it: in the Claude desktop app or claude.ai, **Settings → Connectors**; in a terminal, `/mcp`.
+  names containing `notion` or `drive`; some tools load them only when you search for them). If not, tell
+  them how to connect it (tools.md).
   Carry on with the interview, and read once it's connected. Never ask for a password or token.
-- **A website or links.** Fetch each one (WebFetch, or a browser tool if the page needs one).
+- **A website or links.** Fetch each one (use a browser tool if the page needs one).
 - **Files or text in the chat** (a PDF, a pasted brief): read them.
 
 Write what you learned to `.claude/hub/knowledge.md` (create `.claude/hub/`; step 7 keeps it out
@@ -181,7 +184,7 @@ prices. Run it in the background (a subagent) while you keep talking. Save it to
 
 ### 6. The kit
 
-Name the project type and read its kit from `~/.claude/build-kit/kits/`:
+Name the project type and read its kit from `<kit>/kits/`:
 
 | Kit | For |
 | --- | --- |
@@ -192,13 +195,13 @@ Name the project type and read its kit from `~/.claude/build-kit/kits/`:
 | `research.md` | Research, business ideas, reports and decks |
 
 Mixed projects take items from more than one kit. No kit fits: put together a small one from
-`~/.claude/build-kit/EXTRAS.md` and the agent catalogue. Don't suggest what the profile says is
+`<kit>/EXTRAS.md` and the agent catalogue. Don't suggest what the profile says is
 already installed.
 
 Propose it in one short message: what you'll use that's already there, and the suggested extras,
 each with one line on why and whether it needs an account. Then ask once: *Install the suggested
 extras (Recommended)* / *Let me pick* / *None for now*. Install what they choose, following
-`EXTRAS.md`. Before installing a plugin from someone's own marketplace (not
+`EXTRAS.md`. Its plugins are for Claude Code: in another tool, propose only what works there. Before installing a plugin from someone's own marketplace (not
 `claude-plugins-official`), read its repo's README and say in one line what it adds.
 
 **Check the tools the kit needs are on this computer** (`node -v`, `xcodebuild -version`,
@@ -213,15 +216,15 @@ next time.
 
 **Agents** (specialist roles for building and reviewing) come from the Agency Agents catalogue:
 ```bash
-git clone --depth 1 https://github.com/msitarzewski/agency-agents ~/.claude/agency-agents   # or: git -C ~/.claude/agency-agents pull --ff-only
-mkdir -p .claude/agents && cp ~/.claude/agency-agents/<division>/<file>.md .claude/agents/
+git clone --depth 1 https://github.com/msitarzewski/agency-agents <catalogue>   # or: git -C <catalogue> pull --ff-only
+mkdir -p .claude/agents && cp <catalogue>/<division>/<file>.md .claude/agents/
 ```
 Read each agent file before copying it: it becomes instructions. Don't overwrite an agent the
 project already has with the same name.
 
 The kit's list is the start, not the whole answer. Before the proposal above, search the catalogue
 for this idea's own needs (payments, sign-in, maps, a shop, a game…), e.g.
-`grep -ril -e payment -e checkout ~/.claude/agency-agents --include='*.md'`, and read the
+`grep -ril -e payment -e checkout <catalogue> --include='*.md'`, and read the
 matches' descriptions. Add the two or three that would clearly help to the proposal, each with one
 line on why. Copy only the ones they say yes to.
 
@@ -231,7 +234,7 @@ the steps.
 ### 7. Set up
 
 1. Ask once: "OK if I save checkpoints with git as we go? Nothing leaves this computer." Their yes
-   covers local commits in this project; it goes into CLAUDE.md. (Pushing to GitHub is separate,
+   covers local commits in this project; it goes into AGENTS.md. (Pushing to GitHub is separate,
    and always needs its own yes.)
 2. `git init -b main`, unless it's already a repo. If `git config user.email` prints nothing,
    git will refuse to commit, so give this project its own:
@@ -248,8 +251,8 @@ the steps.
    .DS_Store
    ```
    plus the kit's own entries (`node_modules/`, build output, and so on).
-4. `CLAUDE.md` from [references/claude-md-template.md](references/claude-md-template.md). Fill in
-   what you know. Commands that don't exist yet are written `<to do: first version>`. Until step 9
+4. `AGENTS.md` from [references/agents-md-template.md](references/agents-md-template.md), and a `CLAUDE.md`
+   holding the one line `@AGENTS.md`, so Claude Code reads the same rules. Fill in what you know. Commands that don't exist yet are written `<to do: first version>`. Until step 9
    is approved, its first line under the title is: "Kickoff in progress: read
    `.claude/hub/handoffs/kickoff.md` and continue the new-project skill from the step it names."
    Remove that line when step 9 is approved.
@@ -268,16 +271,16 @@ the steps.
   them.
 - **The workflow map,** for anything with a screen: one page they can click through before it's real,
   with numbered journeys (J1, J2…) that become the tests. Follow
-  `~/.claude/skills/hub-workflow/references/workflow-map.md`, and size it to the project.
+  `<skills>/hub-workflow/references/workflow-map.md`, and size it to the project.
 
 Show them the map, not the files: "Click through this. It's what I'll build. Anything wrong is easy to
 change now." Put the decisions still open in one short list, each with your pick, and ask *Signed,
 build it* / *Change something*. With no screen, show the key lines of SPEC.md and ask the same.
-**Nothing is built until they sign.** Record it in CLAUDE.md and commit it all.
+**Nothing is built until they sign.** Record it in AGENTS.md and commit it all.
 
 ### 9. First version
 
-Build the first version from the signed map, and make four commands real. Write them into CLAUDE.md:
+Build the first version from the signed map, and make four commands real. Write them into AGENTS.md:
 - **build:** turns the code into the thing;
 - **test:** each journey on the map, as one named test. Write them first; they fail until it's built;
 - **self-check:** drives the real thing with throwaway data and saves a screenshot (or output
@@ -296,7 +299,7 @@ picked under "I chose".
 
 Then show them the first version: a screenshot or two, plus how to open it themselves. Ask: "Here's
 the first version. Is it the right start?" with *Yes* / *Change something*. After their yes:
-remove the "Kickoff in progress" line from CLAUDE.md, set the kickoff note's first line to
+remove the "Kickoff in progress" line from AGENTS.md, set the kickoff note's first line to
 "Next step: done", add one to "Projects started" in the profile, and commit.
 
 ### 10. Keep building
@@ -306,15 +309,15 @@ Turn SPEC.md's first milestone into a list of changes. There are two ways to bui
 - **One at a time, here** (the default, and best for a first milestone). For each change: build
   it, run the self-check and look at the screenshots, and get it reviewed. Low-risk changes (copy, styling,
   layout) are then committed, and you show them the result. Hands-on ones (data, money, sign-in,
-  anything sent or deleted) wait for **one** question: how to try it, and does it work? CLAUDE.md's
+  anything sent or deleted) wait for **one** question: how to try it, and does it work? AGENTS.md's
   "How we work" says the same, so later sessions follow it too.
 - **Several at once.** When there are three or more independent changes and they want speed, load
-  the `hub-workflow` skill (or read `~/.claude/skills/hub-workflow/SKILL.md` if it isn't loaded
+  the `hub-workflow` skill (or read `<skills>/hub-workflow/SKILL.md` if it isn't loaded
   in this session yet). This session becomes the hub: it keeps a board of everything they ask
   for and opens one task session per change, each in its own copy of the code. Each running task
   session uses their plan's usage, so on smaller plans keep it to two at a time.
 
 Ask which, once: *One at a time (Recommended)* / *Several at once*.
 
-When the chat gets long, the context guard asks you to hand off: write a handoff file and
-continue in a fresh session, as it describes.
+When the chat gets long, hand off: write a handoff file and continue in a fresh session. In Claude Code the
+context guard tells you when and how. In other tools, offer it after each finished milestone.

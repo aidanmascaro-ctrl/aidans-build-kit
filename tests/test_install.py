@@ -107,5 +107,81 @@ code, out = run()
 assert code != 0 and "isn't valid JSON" in out, out
 assert (T / "settings.json").read_text() == "{ not json", "a broken settings file is never touched"
 
+# ---------- the same promises in Codex: --for codex ----------
+H = pathlib.Path(tempfile.mkdtemp(prefix="codex home "))
+ENV = dict(os.environ, HOME=str(H), USERPROFILE=str(H), CLAUDE_CONFIG_DIR=str(H / ".claude"))
+ENV.pop("CODEX_HOME", None)
+HOOKS = H / ".codex" / "hooks.json"
+MINE = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "my-own-check.sh"}]}]}}
+HOOKS.parent.mkdir()
+HOOKS.write_text(json.dumps(MINE))
+(H / ".agents" / "skills" / "unslop").mkdir(parents=True)
+(H / ".agents" / "skills" / "unslop" / "SKILL.md").write_text("my own unslop")
+(H / ".codex" / "agents").mkdir()
+(H / ".codex" / "agents" / "clerk.toml").write_text('name = "clerk"')
+
+
+def as_codex(command, payload):
+    """Start a hook the way Codex 0.180 does. On Windows that can be either shell, so try both."""
+    if os.name == "nt":
+        end = "\nif ($?) { exit 0 }\nif ($LASTEXITCODE) { exit $LASTEXITCODE }\nexit 1"
+        starts = [["powershell", "-NoProfile", "-Command", command + end], f'cmd /C "{command}"']
+    else:
+        starts = [["sh", "-c", command]]
+    outs = [subprocess.run(s, input=json.dumps(payload).encode(), capture_output=True) for s in starts]
+    assert all(r.returncode == 0 for r in outs), outs
+    assert len({r.stdout.strip() for r in outs}) == 1, outs
+    return json.loads(outs[0].stdout or b"{}")
+
+
+for _ in range(2):  # twice: running again adds nothing twice
+    code, out = run("--for", "codex")
+    assert code == 0, out
+    assert "/hooks" in out and "OFF" in out, "it must say the guards wait for a yes"
+    s = json.loads(HOOKS.read_text())
+    assert commands(s).count("my-own-check.sh") == 1
+    kit_cmds = [c for c in commands(s) if "build-kit" in c]
+    assert len(kit_cmds) == 2, kit_cmds
+assert not (H / ".claude").exists(), "installing for Codex leaves Claude Code alone"
+assert "skipped skill unslop" in out and "skipped helper clerk" in out
+assert (H / ".agents" / "skills" / "unslop" / "SKILL.md").read_text() == "my own unslop"
+assert (H / ".codex" / "agents" / "clerk.toml").read_text() == 'name = "clerk"'
+assert (H / ".agents" / "skills" / "hub-workflow" / "references" / "tools.md").exists()
+
+guard = next(c for c in kit_cmds if "codex-adapter" in c)
+out = as_codex(guard, {"tool_name": "Bash", "tool_input": {"command": "rm -rf ~"}, "cwd": str(KIT)})
+assert out["hookSpecificOutput"]["permissionDecision"] == "deny", out
+assert as_codex(guard, {"tool_name": "Bash", "tool_input": {"command": "git status"}, "cwd": str(KIT)}) == {}
+again = next(c for c in kit_cmds if "context-guard" in c)
+out = as_codex(again, {"hook_event_name": "SessionStart", "source": "compact"})
+assert "just compacted" in out["hookSpecificOutput"]["additionalContext"], out
+
+try:
+    import tomllib  # Python 3.11+; the Python a Mac ships with is older
+except ImportError:
+    tomllib = None
+for name in ["finder", "checker", "app-tester"]:
+    text = (H / ".codex" / "agents" / f"{name}.toml").read_text(encoding="utf-8")
+    assert text.startswith("# <!-- installed by claude-build-kit -->"), text[:80]
+    if tomllib:
+        d = tomllib.loads(text)
+        assert d["name"] == name and d["description"] and len(d["developer_instructions"]) > 500
+        assert d["model_reasoning_effort"] in ("medium", "high") and "model" not in d
+
+assert run("--for", "codex", "--handoff-at", "300000")[0] != 0, "the long-chat guard is only for Claude Code"
+assert run("--for", "nope")[0] == 2
+
+code, out = run("--for", "codex", "--uninstall")
+assert code == 0, out
+assert json.loads(HOOKS.read_text()) == MINE, "uninstall restores their hooks exactly"
+assert sorted(p.name for p in (H / ".agents" / "skills").iterdir()) == ["unslop"]
+assert [p.name for p in (H / ".codex" / "agents").iterdir()] == ["clerk.toml"]
+assert not (H / ".codex" / "hooks" / "build-kit").exists()
+
+HOOKS.unlink()
+run("--for", "codex")
+run("--for", "codex", "--uninstall")
+assert not HOOKS.exists(), "a hooks.json that held only ours goes too"
+
 print("PASS: install keeps their settings and skills, is safe to re-run, the installed guard runs, "
-      "uninstall restores settings")
+      "uninstall restores settings (Claude Code and Codex)")
