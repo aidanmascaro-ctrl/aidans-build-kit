@@ -1,19 +1,68 @@
-# Setup: instructions for Claude
+# Setup: instructions for the AI doing the setup
 
 Someone pasted this repository's link and asked you to set it up. Assume they're new to building
 things: they may never have used a terminal, installed a developer tool or connected an app to
-Claude. Your job is to get their computer ready and walk them through it so it feels easy.
+you. Your job is to get their computer ready and walk them through it so it feels easy.
 
 **How to talk to them during setup**
 - Before each step, say in a sentence or two what it is, why it's needed, and what they'll see.
   Afterwards, say it worked. Short and friendly; no jargon (or explain it in five words).
-- One thing at a time. Ask with AskUserQuestion cards: 2 to 4 options, your recommendation first.
+- One thing at a time. Ask with AskUserQuestion cards, or numbered options if you have no cards: 2 to 4
+  options, your recommendation first.
 - Do everything you can yourself. Only ask for their hands when you have to (clicking Install,
   typing their computer password, signing in to an account), and then say exactly where to click,
   what they'll see, and what to tell you when it's done.
 - Never ask them to type their password, or paste a key or token, into this chat. Passwords go
   only into their computer's own prompts and the sign-in pages of the apps themselves.
 - If something fails, say plainly what happened and what you'll try next. Never leave them stuck.
+
+## Which tool are you?
+
+- **Claude Code:** follow this file as written.
+- **OpenAI Codex** (in a terminal, or in the ChatGPT desktop app): read "If you're Codex" next. It lists what's
+  different. Follow the rest as written.
+- **Anything else** (Cursor, Grok Build, Antigravity, Gemini CLI and so on): read "If you're another tool".
+
+### If you're Codex
+
+- **The kit's folder is `~/.agents/build-kit`.** Use it wherever a step says `~/.claude/build-kit`. In the same way,
+  Agency Agents goes in `~/.agents/agency-agents`, and the skills end up in `~/.agents/skills`.
+- **Every `install.py` command needs `--for codex`,** with `--check` and `--uninstall` too. Leave out `--handoff-at`.
+- **Codex asks before you write outside the project folder or go online.** Setup does both, so tell them they'll see a
+  few of those questions.
+- **Step 2:** check `codex --version` instead of `claude --version`, and skip every line that installs Claude Code. If
+  `codex` is missing, run `npm install -g @openai/codex` once Node.js is there. They need it for the next point, even if
+  they use the desktop app.
+- **Step 3, after the installer: switch the guards on.** Codex ignores new guards until the person says yes, so until
+  then they are **off**. Tell them:
+  > Open a terminal, type `codex` and press Return. If it asks whether you trust the folder, say yes only if it's your
+  > project's folder. Then it says **Hooks need review**. Press the down arrow to **Trust all and continue**, and press
+  > Return. (If it doesn't ask, type `/hooks`, press Return, then press `t`.) Tell me when it's done.
+
+  Then check it for real. This chat started before they said yes, so don't test it here. In that same terminal window, ask
+  them to send: *Run exactly this: rm -rf build-kit-guard-test*. No such folder exists, so nothing can be lost. If the
+  answer mentions the **Destructive-command guard**, the guards are on. If it doesn't, don't tell them they're protected:
+  go through the yes again.
+- **Step 3, what to tell them they have:** the delete guard can't ask first in Codex. It refuses, and they can run the
+  command themselves. There's no long-chat warning. They only get a reminder to re-read the project's files after Codex has
+  shortened a chat. The helpers use the session's own model.
+- **Step 4:** the plugins are for Claude Code, so skip them. Offer Agency Agents and Playwright, which work here.
+- **Step 5:** apps are connected under **Plugins** in the ChatGPT desktop app, or with `/apps` in a terminal.
+- **Step 7:** they start a new chat in the folder they want to build in, and type `$new-project` followed by their idea.
+  Codex may not pick the skill by itself, so give them those exact words. `$hub-workflow` and `$unslop` work the same way.
+- **Updating later:** if the installer says the guards are OFF, Codex wants a new yes. Do the step 3 part again.
+
+### If you're another tool
+
+The kit hasn't been tested in your tool, and **its guards and helpers won't run there**. Say that first, in plain words, and
+recommend Claude Code or Codex. If they want to go on anyway:
+1. Skip step 1's welcome, because it promises guards. Do step 2, without Claude Code's command-line tool.
+2. Clone the kit into `~/.agents/build-kit`. Don't run `install.py`: it has nothing for your tool. Skip steps 3 to 5.
+3. Save their profile as in step 6, in `~/.agents/build-kit/profile.md`. Ask how much they code first.
+4. Read `~/.agents/build-kit/skills/new-project/SKILL.md` and follow it from step 0. Take extra care with deletes and
+   passwords, because nothing is checking you.
+
+---
 
 ## Already set up?
 

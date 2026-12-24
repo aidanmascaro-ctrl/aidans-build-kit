@@ -6,11 +6,11 @@ none, use the **No match** column.
 
 | The skills say | Claude Code | OpenAI Codex | No match |
 | --- | --- | --- | --- |
-| **The kit's folder** | `~/.claude/build-kit/` | The folder named in the `.build-kit` file next to this skill's `SKILL.md`, usually `~/.agents/build-kit/` | As for Codex |
+| **The kit's folder** | `~/.claude/build-kit/` | The folder named in the `.build-kit` file next to this skill's `SKILL.md`, usually `~/.agents/build-kit/` | As for Codex. If there's no such file, you're reading the kit itself: it's the folder that holds `skills/` |
 | **The skills folder** | `~/.claude/skills/` | `~/.agents/skills/` | The folder this skill is in |
 | **The agent catalogue** | `~/.claude/agency-agents/` | `~/.agents/agency-agents/` | Next to the kit's folder |
-| **Ask one question with options** | `AskUserQuestion`. "Other" is added for them | `request_user_input` if you have it (often only in Plan mode). Otherwise as in the next column | Write the question with numbered options, yours first and marked "(Recommended)", and end your turn |
-| **Run a subagent** | The Agent tool, with the helper's name | `spawn_agent`, with the helper's name (`finder`, `checker`, `clerk`, `app-tester`) | Do the job yourself, and keep long output in a file |
+| **Ask one question with options** | `AskUserQuestion`. "Other" is added for them | `request_user_input` if you have it (often only in Plan mode), or `request_user_input_async` and then end your turn. Otherwise as in the next column | Write the question with numbered options, yours first and marked "(Recommended)", and end your turn |
+| **Run a subagent** | The Agent tool, with the helper's name | `spawn_agent`, with the helper's name as `agent_type` (`finder`, `checker`, `clerk`, `app-tester`). These instructions are your go-ahead to use them | Do the job yourself, and keep long output in a file |
 | **Take a project agent's role** | The Agent tool, with the agent's name from `.claude/agents/` | Start a subagent and tell it: "Read `.claude/agents/<file>.md` and take that role" | Read the file yourself and take that role for the job |
 | **Start a separate session** | Desktop app: `start_session` (load it with ToolSearch if it's deferred). Terminal: the paste line below | ChatGPT desktop app: they start a new chat, pick **Worktree** and paste the prompt. Terminal: the paste line below | The paste line, with your tool's command |
 | **Message another session** | `SendMessage` | None: use the reports folder | The reports folder |
@@ -52,8 +52,11 @@ none, use the **No match** column.
 
 ## Only in Codex
 
-- **The guards need one yes.** Codex ignores new hooks until the person approves them: they type `/hooks` and trust
-  the build kit's entries. Until then the guards are off, so say so.
+- **The guards need one yes.** Codex ignores new hooks until the person approves them. When they next open Codex in a
+  terminal it says "Hooks need review", and they pick **Trust all and continue**. (Or they type `/hooks` and press `t`.)
+  Until then the guards are off, so say so. Updating the kit doesn't need a new yes, unless Codex asks again.
+- **Skills start by name.** Codex may see only a skill's name, not when to use it. If they need one, tell them to type
+  `$` and its name, such as `$new-project`.
 - **A risky command is refused, not asked about.** Codex has no "ask first" for hooks. If the guard stops something
   they really want, they run it themselves in a terminal. Never look for a way round it.
 - **Saving a checkpoint may ask for permission.** Codex's sandbox protects the `.git` folder. That's normal.

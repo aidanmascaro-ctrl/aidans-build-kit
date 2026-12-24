@@ -7,7 +7,8 @@
 [![MIT licence](https://img.shields.io/badge/licence-MIT-1240e0)](LICENSE)
 
 This is a free set of instructions and safety checks for Claude Code, the part of Claude that can
-make files and run programs on your computer. It shows you a clickable plan before it builds
+make files and run programs on your computer. It also works in [OpenAI Codex](#using-something-other-than-claude),
+with a few differences. It shows you a clickable plan before it builds
 anything, checks its own work, and stops for you only when it matters.
 
 ## Start
@@ -25,6 +26,26 @@ You need a [paid Claude plan](https://claude.com/pricing) and a Mac, Windows PC 
 Claude does the rest, and explains each step as it goes. The first time, it gets your computer
 ready, which takes 10 to 15 minutes and usually one restart. After that, you open a new folder and
 describe your idea.
+
+### Using something other than Claude?
+
+**OpenAI Codex:** you need a ChatGPT plan that includes Codex. Open Codex in a new, empty folder and paste the same line.
+After setup, Codex asks you to approve the kit's safety guards: **they're off until you do**. Then type
+`$new-project` and your idea.
+
+| | Claude Code | OpenAI Codex | Other tools |
+| --- | --- | --- | --- |
+| The four steps below | Yes | They start, but nobody has built a whole project this way yet | Not tested |
+| Password and key guards | Yes | Yes, once you approve them | No |
+| Delete guard | Refuses the worst, asks about the rest | Refuses both, because it can't ask | No |
+| Long-chat guard | Moves you to a fresh chat in time | Only a reminder after the chat has been shortened | No |
+| The four helpers | Yes | Yes, on your chosen model | No |
+| Starter pack | All of it | Playwright and Agency Agents | Not tested |
+
+**Cursor, Grok Build, Antigravity, Gemini CLI and others:** not tested. The instructions are plain text, so they may work,
+but the safety guards won't run.
+
+The rest of this page says "Claude". In Codex, read that as "Codex".
 
 ## How it works
 
@@ -89,7 +110,10 @@ Each one uses some of your Claude plan. On a smaller plan, ask for two at a time
 - **The four-step way of working is new** (December 2026). If something trips you up,
   [open an issue](https://github.com/aidanmascaro-ctrl/aidans-build-kit/issues) and say what happened.
 - **What's tested:** the guards and installer, on Mac, Windows and Linux, every time the kit
-  changes. The full first-time setup has been tried on a Mac.
+  changes. The full first-time setup has been tried on a Mac, in Claude Code.
+- **What's tested in Codex:** on a Mac, in a terminal, with Codex 0.180. OpenAI's model tried a real delete command and the
+  guard stopped it. Reading a `.env` file and saving a key into a file were stopped too, using a stand-in for the model.
+  A new project started properly. The ChatGPT desktop app, Windows and Linux haven't been tried with Codex itself.
 
 <details>
 <summary><b>Words you'll see</b></summary>
@@ -115,7 +139,7 @@ Each one uses some of your Claude plan. On a smaller plan, ask for two at a time
 <summary><b>What gets installed</b></summary>
 
 Claude tells you what each piece is first. The kit lives in a hidden folder called `.claude` in your
-home folder, and you can remove it all.
+home folder, and you can remove it all. In Codex it uses two: `.agents` and `.codex`.
 
 **The kit**
 - **Three skills:** `new-project` (idea to first version), `hub-workflow` (several changes at once)
@@ -149,6 +173,8 @@ Claude never sees it.
 - **Remove it:** tell Claude "remove the build kit", or run
   `python3 ~/.claude/build-kit/install.py --uninstall`. Your own settings and skills stay. Then
   delete the `~/.claude/build-kit` folder, and `~/.claude/agency-agents` if it's there.
+- **In Codex:** the folder is `~/.agents/build-kit`, and each command ends with `--for codex`. For example:
+  `python3 ~/.agents/build-kit/install.py --check --for codex`
 - **Remove a plugin:** ask Claude, or run `claude plugin uninstall <name>@<marketplace>`.
 
 On Windows, type `python` instead of `python3`. The basic tools stay, and you can remove them like
@@ -160,11 +186,11 @@ any other program.
 <summary><b>What's in this repo</b></summary>
 
 ```
-SETUP.md         what Claude does when you paste the link
+SETUP.md         what Claude or Codex does when you paste the link
 install.py       installs, checks, updates and removes the kit
 skills/          new-project, hub-workflow and unslop
 agents/          the four helpers
-hooks/           the four guards
+hooks/           the four guards, and the piece that runs them in Codex
 kits/            tools for each kind of project
 EXTRAS.md        optional plugins, agents, connectors and tools
 tests/           self-checks for the guards and the installer

@@ -134,10 +134,10 @@ def as_codex(command, payload):
     return json.loads(outs[0].stdout or b"{}")
 
 
-for _ in range(2):  # twice: running again adds nothing twice
+for first in (True, False):  # twice: running again adds nothing twice
     code, out = run("--for", "codex")
     assert code == 0, out
-    assert "/hooks" in out and "OFF" in out, "it must say the guards wait for a yes"
+    assert ("/hooks" in out and "OFF" in out) == first, "the guards wait for a yes once, not after an update"
     s = json.loads(HOOKS.read_text())
     assert commands(s).count("my-own-check.sh") == 1
     kit_cmds = [c for c in commands(s) if "build-kit" in c]

@@ -117,8 +117,9 @@ def registrations(handoff_at: int) -> list[tuple[str, str | None, dict]]:
     if TOOL == "codex":
         # Codex records a yes for each entry as it's written here, and asks again if it changes: keep it stable.
         return [
-            ("PreToolUse", "^(Bash|apply_patch)$", cmd("codex-adapter.py")),
-            ("SessionStart", "^compact$", cmd("context-guard.py")),
+            # statusMessage is the name it shows on the screen that asks for that yes.
+            ("PreToolUse", "^(Bash|apply_patch)$", {**cmd("codex-adapter.py"), "statusMessage": "Build Kit: safety guards"}),
+            ("SessionStart", "^compact$", {**cmd("context-guard.py"), "statusMessage": "Build Kit: long-chat reminder"}),
         ]
     # On Windows, Claude Code may run commands with its PowerShell tool instead of Bash.
     return [
@@ -230,8 +231,11 @@ def install(handoff_at: int) -> None:
         write_settings(path, new)
     if TOOL == "codex":
         print("  guards registered in hooks.json")
-        print("Almost done. Codex ignores new guards until you say yes to them: open a new Codex session, type")
-        print("/hooks and trust the two build kit entries. Until then, the guards are OFF.")
+        if new == current:
+            print("Done. If you've already said yes to the guards in Codex, they stay on.")
+        else:
+            print("Almost done. The guards are OFF until you say yes to them: open Codex in a terminal. It says")
+            print("\"Hooks need review\". Pick \"Trust all and continue\". If it doesn't ask, type /hooks and press t.")
     else:
         print(f"  guards registered in settings.json (handoff point {handoff_at // 1000}k tokens)")
         print("Done. The guards switch on in your next Claude Code session.")

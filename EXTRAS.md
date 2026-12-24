@@ -8,6 +8,10 @@ All of these belong to their own authors. Read what a plugin does before install
 skills and agents become instructions for Claude. For plugins from someone's own marketplace,
 Claude reads the repo's README first and tells you in a line what it adds.
 
+**In OpenAI Codex:** the plugins below are for Claude Code, so skip them. The agents and the tools on your computer work
+the same, except that the catalogue goes in `~/.agents/agency-agents`. Connect apps under **Plugins** in the ChatGPT
+desktop app, or with `/apps` in a terminal.
+
 ## How to install
 
 **Plugins** from Anthropic's official marketplace (already known to Claude Code):

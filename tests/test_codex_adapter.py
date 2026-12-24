@@ -7,8 +7,11 @@ support, so every refusal must be exactly "deny", never "ask".
 import importlib.util
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 
 HOOK = pathlib.Path(__file__).resolve().parent.parent / "hooks" / "codex-adapter.py"
 spec = importlib.util.spec_from_file_location("codex_adapter", HOOK)
@@ -22,10 +25,10 @@ def patch(*lines):
     return "\n".join(["*** Begin Patch", *lines, "*** End Patch"])
 
 
-def call(command, tool="Bash"):
+def call(command, tool="Bash", hook=HOOK):
     payload = {"session_id": "s", "transcript_path": None, "cwd": "/work/project", "hook_event_name": "PreToolUse",
                "model": "m", "turn_id": "t", "tool_name": tool, "tool_use_id": "u", "tool_input": {"command": command}}
-    r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(), capture_output=True)
+    r = subprocess.run([sys.executable, str(hook)], input=json.dumps(payload).encode(), capture_output=True)
     assert r.returncode == 0, r.stderr
     if not r.stdout:
         return None
@@ -45,6 +48,8 @@ BLOCK = [
     (patch("*** Update File: a.py", "@@", "-x = 1", f'+x = "{KEY}"'), "apply_patch", "a.py"),
     (patch("*** Add File: ok.txt", "+fine", "*** Add File: notes.md", f"+{KEY}"), "apply_patch", "notes.md"),
     (patch("*** Update File: .env", "*** Move to: public.js", "@@", f"+{KEY}"), "apply_patch", "public.js"),
+    # A header quoted inside a file isn't a new file: the key still lands in guide.md.
+    (patch("*** Update File: guide.md", "@@", " *** Add File: .env", f"+{KEY}"), "apply_patch", "guide.md"),
     ("apply_patch <<'EOF'\n" + patch("*** Add File: b.js", f"+{KEY}") + "\nEOF", "Bash", "b.js"),
 ]
 ALLOW = [
@@ -69,7 +74,22 @@ for command, tool in ALLOW:
 ps = {"tool_name": "Bash", "cwd": "C:\\work", "tool_input": {"command": "Remove-Item -Recurse -Force C:\\Users"}}
 assert "home or system folder" in adapter.decide(ps, windows=True)
 
+# Codex gives a hook 10 seconds, then runs the command unchecked. A big patch must stay far from that.
+start = time.monotonic()
+big = [line for i in range(500) for line in (f"*** Add File: f{i}.txt", "+fine")]
+assert "last.js" in call(patch(*big, "*** Add File: last.js", f"+{KEY}"), "apply_patch")
+assert time.monotonic() - start < 5, "too slow for Codex's time limit"
+
+# A broken or missing guard must stop the command, never wave it through.
+with tempfile.TemporaryDirectory() as d:
+    for name in ("codex-adapter.py", "block-destructive.py", "block-secret-dumps.py", "block-secret-writes.py"):
+        shutil.copy(HOOK.parent / name, d)
+    broken = pathlib.Path(d) / "block-secret-dumps.py"
+    for damage in (lambda: broken.write_text("raise RuntimeError('broken')"), broken.unlink):
+        damage()
+        assert "guard broke" in call("git status", hook=pathlib.Path(d) / "codex-adapter.py")
+
 r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True)
 assert (r.returncode, r.stdout) == (0, b""), r
 
-print(f"PASS: {len(BLOCK)} blocked, {len(ALLOW)} allowed, never 'ask', Windows commands, bad input")
+print(f"PASS: {len(BLOCK)} blocked, {len(ALLOW)} allowed, never 'ask', Windows commands, big patch, broken guard, bad input")
