@@ -32,12 +32,22 @@ svg .h{font-family:"Space Grotesk",sans-serif;font-weight:600}
 .bar{height:8px;background:#c9d3f5}.bar i{display:block;height:100%;background:var(--co)}
 .done .bar i{background:var(--ok)}.you .bar i{background:var(--ink)}
 
+#savings .in{display:grid;grid-template-columns:1fr 232px;gap:16px}
+#savings h1{font-size:22px;margin-bottom:13px}
+.bars{background:#fff;padding:14px 16px;display:grid;gap:12px;align-content:center}
+.bars p{font-size:14px;margin-bottom:4px}
+.bars .t{height:22px;background:#c9d3f5}.bars .t i{display:block;height:100%;background:var(--you)}
+.also{display:grid;gap:10px}
+.also div{background:var(--you);padding:9px 14px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 9px;font-size:14px}
+.also b{font:600 24px/1.1 "Space Grotesk",sans-serif}
+#savings .src{color:#fff;font-size:12.5px;margin-top:12px}
+
 @media(max-width:1000px){
   section{padding:20px 16px}
   .steps{grid-template-columns:1fr 1fr;gap:12px}
   .card:not(:last-child)::after{display:none}
   .card svg{height:94px}
-  #hub .in,.jobs{grid-template-columns:1fr;gap:10px}
+  #hub .in,.jobs,#savings .in{grid-template-columns:1fr;gap:10px}
   .bub::after{display:none}
   .job{grid-template-columns:1fr 1fr;align-items:center}.job p{grid-column:1/-1;grid-row:2}
 }
@@ -92,5 +102,17 @@ svg .h{font-family:"Space Grotesk",sans-serif;font-weight:600}
       <div class="job you"><h2>Room photos</h2><div class="bar"><i style="width:85%"></i></div><p>Ready for you to try</p></div>
     </div>
   </div>
+</section>
+
+<section id="savings">
+  <h1>45% fewer output tokens with Ponytail</h1>
+  <div class="in">
+    <div class="bars">
+      <div><p>Claude Code by itself</p><div class="t"><i style="width:100%;background:var(--co)"></i></div></div>
+      <div><p>With Ponytail, from the starter pack</p><div class="t"><i style="width:55%"></i></div></div>
+    </div>
+    <div class="also"><div><b>26%</b>lower cost</div><div><b>41%</b>less time</div></div>
+  </div>
+  <p class="src">Ponytail’s own test on 39 coding tasks. It measures Ponytail, not this whole kit.</p>
 </section>
 </body></html>

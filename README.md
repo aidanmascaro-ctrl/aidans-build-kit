@@ -27,26 +27,6 @@ Claude does the rest, and explains each step as it goes. The first time, it gets
 ready, which takes 10 to 15 minutes and usually one restart. After that, you open a new folder and
 describe your idea.
 
-### Using something other than Claude?
-
-**OpenAI Codex:** you need a ChatGPT plan that includes Codex. Open Codex in a new, empty folder and paste the same line.
-After setup, Codex asks you to approve the kit's safety guards: **they're off until you do**. Then type
-`$new-project` and your idea.
-
-| | Claude Code | OpenAI Codex | Other tools |
-| --- | --- | --- | --- |
-| The four steps below | Yes | They start, but nobody has built a whole project this way yet | Not tested |
-| Password and key guards | Yes | Yes, once you approve them | No |
-| Delete guard | Refuses the worst, asks about the rest | Refuses both, because it can't ask | No |
-| Long-chat guard | Moves you to a fresh chat in time | Only a reminder after the chat has been shortened | No |
-| The four helpers | Yes | Yes, on your chosen model | No |
-| Starter pack | All of it | Playwright and Agency Agents | Not tested |
-
-**Cursor, Grok Build, Antigravity, Gemini CLI and others:** not tested. The instructions are plain text, so they may work,
-but the safety guards won't run.
-
-The rest of this page says "Claude". In Codex, read that as "Codex".
-
 ## How it works
 
 <p><picture>
@@ -63,6 +43,43 @@ The rest of this page says "Claude". In Codex, read that as "Codex".
 4. **Release it.** Nothing goes online until you say so. Then Claude puts it live and checks it works.
 
 **Next time is shorter.** A new feature is added to the same map. For a small fix, you just ask.
+
+## Why not just use Claude by itself?
+
+You can. For a quick question or a one-line fix, you should. Claude can also do most of what's below, if
+you know to ask. The kit makes it the normal way of working, so you don't have to know.
+
+| Claude by itself | With the kit |
+| --- | --- |
+| Often starts building straight away | Shows you a clickable plan first, while changes are cheap |
+| How much gets tested depends on what you ask for | Runs the tests, then a helper tries your website like a stranger would |
+| Long chats get summarised, and details can go missing | Writes notes and carries on in a fresh chat |
+| What stops a risky delete depends on your settings | Guards block it, or ask you first, when they recognise one |
+| One chat, one thing at a time, unless you set up more | Several changes side by side, each in its own copy |
+
+### It can use fewer tokens too
+
+Tokens are what use up your Claude plan. Ponytail, in the starter pack, keeps Claude's work short:
+
+<p><picture>
+  <source media="(max-width: 600px)" srcset="docs/pictures/savings-phone.png">
+  <img src="docs/pictures/savings-wide.png" width="100%" alt="45% fewer output tokens with Ponytail, compared with Claude Code by itself. 26% lower cost and 41% less time. This is Ponytail's own test on 39 coding tasks. It measures Ponytail, not this whole kit.">
+</picture></p>
+
+**The kit as a whole hasn't been measured.** Its planning, testing and reviews use tokens too, so a small job can cost more.
+
+<details>
+<summary><b>Where the numbers come from, and how else the kit saves</b></summary>
+
+- **The test:** [Ponytail's published benchmark](https://github.com/DietrichGebert/ponytail/blob/main/benchmarks/results/2026-10-07-agentic.md),
+  run by Ponytail's author on 7 October 2026. It gave 39 tasks to Claude Code with Opus 5.5, five times each, with and
+  without Ponytail. Ponytail also wrote 53% fewer lines of code. On the 18 tasks with hidden checks, it passed 97%,
+  against 96% without.
+- **Smaller models for small jobs:** finding things, running checks and tidying up go to helpers on a cheaper Claude model.
+- **Less clutter:** long test results stay out of your main chat.
+- **Shorter chats:** Claude re-reads the chat at every step, so a fresh one costs less to carry on.
+
+</details>
 
 ## What you can make
 
@@ -89,6 +106,26 @@ Each one uses some of your Claude plan. On a smaller plan, ask for two at a time
 **Two more phrases worth knowing:**
 - **"continue my project"** picks up where you stopped.
 - **"what does that mean?"** works any time.
+
+## Using something other than Claude?
+
+**OpenAI Codex:** you need a ChatGPT plan that includes Codex. Open Codex in a new, empty folder and paste the same line.
+After setup, Codex asks you to approve the kit's safety guards: **they're off until you do**. Then type
+`$new-project` and your idea.
+
+| | Claude Code | OpenAI Codex | Other tools |
+| --- | --- | --- | --- |
+| The four steps | Yes | They start, but nobody has built a whole project this way yet | Not tested |
+| Password and key guards | Yes | Yes, once you approve them | No |
+| Delete guard | Refuses the worst, asks about the rest | Refuses both, because it can't ask | No |
+| Long-chat guard | Moves you to a fresh chat in time | Only a reminder after the chat has been shortened | No |
+| The four helpers | Yes | Yes, on your chosen model | No |
+| Starter pack | All of it | Playwright and Agency Agents. Ponytail and its savings are for Claude Code only | Not tested |
+
+**Cursor, Grok Build, Antigravity, Gemini CLI and others:** not tested. The instructions are plain text, so they may work,
+but the safety guards won't run.
+
+This page says "Claude" throughout. In Codex, read that as "Codex".
 
 ## Staying safe
 
