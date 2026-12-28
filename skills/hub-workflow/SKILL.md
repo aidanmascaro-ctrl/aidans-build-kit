@@ -67,7 +67,8 @@ A new project starts with the `new-project` skill, which ends here. For an exist
    [references/agents-md-hub-section.md](references/agents-md-hub-section.md): caps, hot files,
    hot resources and preview ports. If AGENTS.md has no build, test, self-check and preview
    commands yet, make them real first (run each one before writing it down).
-2. `.gitignore` has `.claude/worktrees/` and `.claude/hub/`.
+2. `.gitignore` has `.claude/worktrees/`, `.claude/hub/` and the project's build folders. Build output never goes
+   into git.
 3. **A self-check:** one committed command that drives the real thing with throwaway data.
    It's what stops the owner getting step-by-step test questions. Websites:
    [references/websites.md](references/websites.md).
@@ -82,8 +83,8 @@ In the desktop app, write your own session id to `.claude/hub/current-hub`. Then
 memory: AGENTS.md, `.claude/hub/board.md`, the newest file in `.claude/hub/handoffs/`, the project's map if
 there is one (carry it on, never start another), anything in `.claude/hub/reports/`, `git log --oneline -15` and
 `git worktree list`. For each worktree, decide: running, waiting for the owner, ready to merge,
-stuck or abandoned. Update the board, then tell the owner in five lines: running, waiting on you,
-ready to merge, queued, blocked. Ask nothing unless something needs them.
+stuck or abandoned. Clear old builds ("While tasks run"), update the board, then tell the owner in five
+lines: running, waiting on you, ready to merge, queued, blocked. Ask nothing unless something needs them.
 
 The project's own way wins: AGENTS.md overrides these defaults. Never re-scaffold, rename or
 "tidy" structure you didn't create.
@@ -201,6 +202,15 @@ a task.
   message: one line each on what to try, with a screenshot. They
   answer per task in one reply ("1 and 3 work, 2: the button's too low"). Pass each answer on,
   quoting them.
+- **Old builds.** Every worktree makes its own full build, often many GB, and it stays as long as the worktree does. At
+  every merge and catch-up, clear the build folders of worktrees that are staying but that no open session or running
+  program uses:
+  - Only folders on AGENTS.md's "Rebuildable" line, only with the clean command there, only inside
+    `.claude/worktrees/`. No such line: delete nothing, and ask the owner once whether you may clear them from now on.
+    Write their answer and the date on that line. If it says no, ask each time.
+  - Not sure whether one is in use: leave it. Do one worktree at a time, and check that `git status --short` reads the
+    same before and after.
+  - Tell the owner in one line how much disk space it freed. Under 50 GB free on the computer, tell them that too.
 
 ### Merging a finished branch
 
@@ -228,8 +238,8 @@ When a task reports `Ready to merge: <branch>`, do all of this in one turn:
    and `git branch -d <branch>`. For a piece of a mapped feature, run
    `git branch -u feature/<name> <branch>` first, or git says it isn't merged. In the desktop app, archive the task's session too, so nothing
    finished is left open. Never archive one the owner pinned or has on screen.
-6. **Tell the others** that `main` moved and what changed. Update the board; start the next queued
-   task.
+6. **Tell the others** that `main` moved and what changed. Clear old builds, update the board and start the next
+   queued task.
 7. **Tell the owner in one line** what merged, with the task's "I chose" list, and a screenshot if
    it's visual. If they don't like it, a follow-up task undoes it (`git revert`).
 

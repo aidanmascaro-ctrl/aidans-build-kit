@@ -25,6 +25,9 @@ words.
 - **Asking:** only if it's hard to undo, costs money, reaches other people or changes what the product
   is. Otherwise pick the default and list it under "I chose".
 - **Caps:** at most <3> tasks building at once, and at most <3> waiting for the owner to try.
+- **Rebuildable:** `<build folder>`, cleared with `<clean command>`. The hub may clear it in unused worktrees without
+  asking: <yes (owner, <date>) | no, ask each time>. <Or: none.> Only what one command remakes, never databases,
+  screenshots or `.env`.
 - **Hot files** (two tasks never edit these at once): `<file>`, `<file>`, `<file>`.
 - **Hot resources** (one task at a time): <the simulator | the database on :5432 | none>.
 - **Preview ports:** each task gets its own from <5101–5120>, bound to 127.0.0.1. <Or: one preview
